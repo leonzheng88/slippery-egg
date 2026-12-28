@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>滑蛋！Slippery Egg</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: none;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      background: #140d07;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+    #game-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 600px;
+      max-height: 980px;
+      background: #e8c48e;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.78);
+      overflow: hidden;
+      border-radius: 18px;
+    }
+    @media (max-width: 620px), (max-height: 700px) {
+      #game-wrap {
+        max-width: 100%;
+        max-height: 100%;
+        border-radius: 0;
+      }
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: none;
+    }
+    #hud {
+      position: absolute;
+      top: calc(12px + env(safe-area-inset-top, 0px));
+      left: calc(14px + env(safe-area-inset-left, 0px));
+      right: calc(14px + env(safe-area-inset-right, 0px));
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 10;
+      gap: 8px;
+    }
+    .score-box {
+      text-align: center;
+      background: rgba(28, 16, 8, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      padding: 6px 16px;
+      border-radius: 14px;
+      border: 2px solid #ffd166;
+      min-width: 104px;
+    }
+    .score-num {
+      font-size: 36px;
+      font-weight: 900;
+      line-height: 1;
+      color: #ffd166;
+      text-shadow: 0 2px 0 #7a3e00;
+    }
+    .score-label {
+      font-size: 11px;
+      color: #ffe8c2;
+      margin-top: 3px;
+      font-weight: 700;
+    }
+    .right-hud {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    .best-box {
+      background: rgba(28, 16, 8, 0.72);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffe8c2;
+      text-align: right;
+    }
+    .pants-stat {
+      margin-top: 3px;
+      font-size: 11px;
+      color: #ff9f9f;
+    }
+    .controls-row {
+      display: flex;
+      gap: 6px;
+      pointer-events: auto;
+    }
+    .pill-btn {
+      background: rgba(28, 16, 8, 0.78);
+      color: #ffd166;
+      border: 1.5px solid rgba(255, 209, 102, 0.55);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .pill-btn:hover {
+      background: rgba(60, 35, 16, 0.9);
+    }
+    #overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: rgba(18, 10, 5, 0.62);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      z-index: 20;
+      padding: 24px;
+      text-align: center;
+    }
+    #overlay.hidden {
+      display: none;
+    }
+    .title-badge {
+      font-size: clamp(40px, 10vw, 56px);
+      font-weight: 900;
+      color: #ffd166;
+      text-shadow: 0 5px 0 #9c4a00, 0 10px 22px rgba(0, 0, 0, 0.55);
+      margin-bottom: 10px;
+      letter-spacing: 2px;
+    }
+    .subtitle {
+      font-size: 15px;
+      color: #fff3dc;
+      margin-bottom: 24px;
+      line-height: 1.6;
+      max-width: 360px;
+    }
+    .stamp {
+      display: inline-block;
+      font-size: clamp(22px, 6vw, 30px);
+      font-weight: 900;
+      color: #ff4d4f;
+      border: 4px solid #ff4d4f;
+      padding: 6px 18px;
+      border-radius: 10px;
+      transform: rotate(-6deg);
+      background: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      margin-bottom: 14px;
+      animation: stampPop 0.25s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+    @keyframes stampPop {
+      0% { transform: scale(2.2) rotate(-14deg); opacity: 0; }
+      100% { transform: scale(1) rotate(-6deg); opacity: 1; }
+    }
+    .fail-desc {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffe8c2;
+      margin-bottom: 12px;
+      max-width: 360px;
+      line-height: 1.5;
+    }
+    .rank-tag {
+      display: inline-block;
+      background: #ffd166;
+      color: #3d1c00;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+    .btn-primary {
+      background: linear-gradient(180deg, #ff9f1c, #e07a00);
+      color: #fff;
+      border: 3px solid #fff3dc;
+      border-radius: 16px;
+      padding: 14px 36px;
+      font-size: 20px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #8c4600, 0 12px 24px rgba(0, 0, 0, 0.42);
+      transition: transform 0.08s;
+    }
+    .btn-primary:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #8c4600;
+    }
+    .hint {
+      margin-top: 14px;
+      font-size: 12px;
+      color: #e8cfa8;
+      opacity: 0.92;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-wrap">
+    <canvas id="canvas"></canvas>
+
+    <div id="hud">
+      <div class="score-box">
+        <div class="score-num" id="score-display">0</div>
+        <div class="score-label" id="rate-display">等待接蛋...</div>
+      </div>
+      <div class="right-hud">
+        <div class="best-box">
+          <div><span id="lbl-best">最高记录</span>: <span id="best-display">0</span></div>
+          <div class="pants-stat"><span id="lbl-pants">已毁牛仔裤</span>: <span id="pants-display">0</span></div>
+        </div>
+        <div class="controls-row">
+          <button class="pill-btn" id="btn-lang">EN</button>
+          <button class="pill-btn" id="btn-gfx">HD</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="overlay">
+      <div id="start-panel">
+        <div class="title-badge" id="ui-title">滑蛋！</div>
+        <div class="subtitle" id="ui-subtitle">
+          老板会不停从上面扔温泉蛋下来！<br/>
+          用<b>筷子</b>稳住它们：1颗蛋每秒+1分，2颗每秒+2分，以此类推！<br/>
+          千万别让蛋滑到下面的<b>牛仔裤</b>上！
+        </div>
+        <button class="btn-primary" id="btn-start">开始接蛋</button>
+        <div class="hint" id="ui-hint">点击按钮 / 空格键开始（支持PC、iPad、手机）</div>
+      </div>
+
+      <div id="gameover-panel" style="display:none;">
+        <div class="stamp" id="fail-stamp">【裤子：谢谢款待】</div>
+        <div class="fail-desc" id="fail-desc"></div>
+        <div class="rank-tag" id="fail-rank"></div>
+        <div>
+          <button class="btn-primary" id="btn-restart">换条裤子再来！</button>
+        </div>
+        <div class="hint" id="fail-score-line"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+      const wrap = document.getElementById('game-wrap');
+
+      const scoreDisplay = document.getElementById('score-display');
+      const rateDisplay = document.getElementById('rate-display');
+      const bestDisplay = document.getElementById('best-display');
+      const pantsDisplay = document.getElementById('pants-display');
+      const lblBest = document.getElementById('lbl-best');
+      const lblPants = document.getElementById('lbl-pants');
+      const btnLang = document.getElementById('btn-lang');
+      const btnGfx = document.getElementById('btn-gfx');
+      const overlay = document.getElementById('overlay');
+      const startPanel = document.getElementById('start-panel');
+      const gameoverPanel = document.getElementById('gameover-panel');
+      const uiTitle = document.getElementById('ui-title');
+      const uiSubtitle = document.getElementById('ui-subtitle');
+      const btnStart = document.getElementById('btn-start');
+      const uiHint = document.getElementById('ui-hint');
+      const failStamp = document.getElementById('fail-stamp');
+      const failDesc = document.getElementById('fail-desc');
+      const failRank = document.getElementById('fail-rank');
+      const btnRestart = document.getElementById('btn-restart');
+      const failScoreLine = document.getElementById('fail-score-line');
+
+      // --- i18n (Chinese & English) ---
+      const I18N = {
+        zh: {
+          title: '滑蛋！',
+          subtitle: '老板会不停从上面扔温泉蛋下来！<br/>用<b>筷子</b>稳住它们：1颗蛋每秒+1分，2颗每秒+2分，以此类推！<br/>千万别让蛋滑到下面的<b>牛仔裤</b>上！',
+          startBtn: '开始接蛋',
+          restartBtn: '换条裤子再来！(Space)',
+          hint: '点击按钮 / 空格键开始（支持PC、iPad、手机）',
+          best: '最高记录',
+          pants: '已毁牛仔裤',
+          waiting: '等待接蛋...',
+          catchIt: '快用筷子接住！',
+          rateFmt: (n) => `${n}颗在碗 · +${n}分/秒`,
+          jeansLabel: '刚洗好的浅色牛仔裤（千万别弄脏！）',
+          chefQuotes: ['老板：加蛋！', '再来一颗！', '老板大气！', '接稳了嗷！', '手别抖！', '又来一颗！'],
+          failStamps: ['【裤子：谢谢款待】', '【丝滑入裆】', '【白裤子终结者】', '【干洗费 +¥50】'],
+          splatText: '啪叽!!',
+          failDesc: (maxE, p) => `蛋在牛仔裤上炸开了！最多同时稳住 ${maxE} 颗，累计干洗费 ¥${p * 50}`,
+          scoreLine: (sc, best) => `本次得分：${sc} 分 | 最高记录：${best} 分`,
+          ranks: ['称号：裤子比碗装得多', '称号：这蛋有自己的想法', '称号：牛顿看了都摇头', '称号：筷子焊在手上了', '称号：米其林叠蛋大师'],
+          langBtn: 'EN',
+          gfxHigh: '高清引擎',
+          gfxLow: '流畅引擎'
+        },
+        en: {
+          title: 'SLIPPERY EGG!',
+          subtitle: 'The chef keeps dropping slippery eggs from above!<br/>Balance them with <b>chopsticks</b>: 1 egg = +1 pt/s, 2 eggs = +2 pts/s!<br/>Don\'t let ANY egg ruin your <b>jeans</b> below!',
+          startBtn: 'DROP EGGS',
+          restartBtn: 'NEW JEANS! (Space)',
+          hint: 'Tap or press Space • Works on Web, iPad & Mobile',
+          best: 'BEST',
+          pants: 'RUINED JEANS',
+          waiting: 'Ready...',
+          catchIt: 'Catch it!',
+          rateFmt: (n) => `${n} on bowl · +${n}/sec`,
+          jeansLabel: 'Fresh Light-Blue Jeans (DO NOT STAIN!)',
+          chefQuotes: ['Chef: +1 Egg!', 'Another one!', 'Catch it!', 'Don\'t shake!', 'More eggs!', 'Incoming!'],
+          failStamps: ['JEANS RUINED!', 'SILKY DISASTER!', 'LAUNDRY +$15', 'EGGED!'],
+          splatText: 'SPLAT!!',
+          failDesc: (maxE, p) => `Egg splattered all over your jeans! Max held: ${maxE} eggs • Laundry bill: $${p * 15}`,
+          scoreLine: (sc, best) => `Score: ${sc} pts | Best: ${best} pts`,
+          ranks: ['Rank: Jeans Ate More', 'Rank: Egg Has Free Will', 'Rank: Newton Is Crying', 'Rank: Chopstick Ninja', 'Rank: Michelin Egg Master'],
+          langBtn: '中文',
+          gfxHigh: 'HD Engine',
+          gfxLow: 'Lite Engine'
+        }
+      };
+
+      let lang = localStorage.getItem('slippery_egg_lang') || ((navigator.language || '').startsWith('zh') ? 'zh' : 'en');
+      function t(key) { return I18N[lang][key]; }
+
+      function applyLanguage() {
+        document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+        uiTitle.textContent = t('title');
+        uiSubtitle.innerHTML = t('subtitle');
+        btnStart.textContent = t('startBtn');
+        btnRestart.textContent = t('restartBtn');
+        uiHint.textContent = t('hint');
+        lblBest.textContent = t('best');
+        lblPants.textContent = t('pants');
+        btnLang.textContent = t('langBtn');
+        btnGfx.textContent = qualityMode === 'high' ? t('gfxHigh') : t('gfxLow');
+        if (state === 'start') rateDisplay.textContent = t('waiting');
+      }
+
+      // --- Adaptive Graphics Engine (Auto-switch High/Low for Modern vs Older Phones) ---
+      let qualityMode = 'high'; // 'high' | 'low'
+      let autoQuality = true;
+      let fpsSamples = [];
+      let lowFpsStreak = 0;
+
+      function detectInitialQuality() {
+        const cores = navigator.hardwareConcurrency || 4;
+        const mem = navigator.deviceMemory || 4;
+        if (cores <= 2 || mem <= 2) return 'low';
+        return 'high';
+      }
+      qualityMode = detectInitialQuality();
+
+      function setQuality(mode, manual = false) {
+        qualityMode = mode;
+        if (manual) autoQuality = false;
+        btnGfx.textContent = qualityMode === 'high' ? t('gfxHigh') : t('gfxLow');
+        resize();
+      }
+
+      // --- Web Audio API SFX ---
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      let audioCtx = null;
+      function ensureAudio() {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      }
+      function playDing() {
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.exponentialRampToValueAtTime(1320, now + 0.08);
+        gain.gain.setValueAtTime(0.13, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.2);
+      }
+      function playBoing(intensity = 1) {
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(200 + intensity * 70, now);
+        osc.frequency.exponentialRampToValueAtTime(100, now + 0.1);
+        gain.gain.setValueAtTime(Math.min(0.18, 0.06 + intensity * 0.05), now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.11);
+      }
+      function playSplat() {
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(300, now);
+        osc.frequency.exponentialRampToValueAtTime(65, now + 0.38);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.42);
+      }
+
+      // --- Responsive Dimensions ---
+      let W = 480, H = 780, dpr = 1;
+      function resize() {
+        const rect = wrap.getBoundingClientRect();
+        W = rect.width;
+        H = rect.height;
+        dpr = qualityMode === 'high' ? Math.min(window.devicePixelRatio || 1, 2) : 1;
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      // --- Storage ---
+      let bestScore = parseInt(localStorage.getItem('slippery_egg_sec_best') || '0', 10);
+      let ruinedPants = parseInt(localStorage.getItem('slippery_egg_pants') || '0', 10);
+      bestDisplay.textContent = bestScore;
+      pantsDisplay.textContent = ruinedPants;
+
+      // --- Game State ---
+      let state = 'start';
+      let score = 0;
+      let scoreFloat = 0;
+      let maxEggsHeld = 0;
+      let prevActiveEggs = 0;
+      let screenShake = 0;
+      let eggs = [];
+      let stains = [];
+      let splatParticles = [];
+      let steamParticles = [];
+      let popups = [];
+      let nextDropTimer = 0;
+      let chefDish = { x: W * 0.5, y: 110, tilt: 0, text: '' };
+
+      function getSteakCircle() {
+        const domeR = Math.min(W * 0.42, 200);
+        const bowlRx = Math.min(W * 0.25, 122);
+        return {
+          cx: W * 0.5,
+          cy: H * 0.58 + domeR - 46,
+          r: domeR,
+          topY: H * 0.58 - 46,
+          bowlY: H * 0.58,
+          bowlRx
+        };
+      }
+      function getPantsY() { return H * 0.77; }
+
+      const stick = {
+        x: W * 0.5, y: H * 0.46,
+        prevX: W * 0.5, prevY: H * 0.46,
+        vx: 0, vy: 0,
+        r: 22
+      };
+
+      function spawnEgg() {
+        const sc = getSteakCircle();
+        const dropX = sc.cx + (Math.random() - 0.5) * (sc.bowlRx * 1.15);
+        chefDish.x = dropX;
+        chefDish.tilt = 0.65;
+        const quotes = t('chefQuotes');
+        chefDish.text = quotes[Math.floor(Math.random() * quotes.length)];
+
+        eggs.push({
+          x: dropX, y: 125,
+          vx: (Math.random() - 0.5) * 45,
+          vy: 40,
+          r: Math.max(18, Math.min(23, W * 0.044)),
+          yolkOffX: 0, yolkVx: 0,
+          rot: 0,
+          onSteakFrames: 0,
+          squashX: 1, squashY: 1,
+          slipTimer: 0.9 + Math.random() * 1.1
+        });
+        playBoing(0.8);
+      }
+
+      function getRankTitle(sc) {
+        const ranks = t('ranks');
+        if (sc < 5) return ranks[0];
+        if (sc < 15) return ranks[1];
+        if (sc < 35) return ranks[2];
+        if (sc < 70) return ranks[3];
+        return ranks[4];
+      }
+
+      function resetGame() {
+        ensureAudio();
+        state = 'playing';
+        score = 0;
+        scoreFloat = 0;
+        maxEggsHeld = 0;
+        prevActiveEggs = 0;
+        screenShake = 0;
+        eggs = [];
+        stains = [];
+        splatParticles = [];
+        popups = [];
+        nextDropTimer = 0.25;
+        chefDish.tilt = 0;
+        chefDish.text = '';
+        scoreDisplay.textContent = '0';
+        rateDisplay.textContent = t('waiting');
+        overlay.classList.add('hidden');
+      }
+
+      function triggerGameOver(egg) {
+        if (state === 'gameover') return;
+        state = 'gameover';
+        screenShake = 24;
+        playSplat();
+
+        const sx = Math.max(W * 0.16, Math.min(W * 0.84, egg.x));
+        const sy = Math.max(getPantsY() + 26, Math.min(H - 35, egg.y));
+
+        const blobCount = qualityMode === 'high' ? 16 : 8;
+        const blobs = [];
+        for (let i = 0; i < blobCount; i++) {
+          const ang = (Math.PI * 2 * i) / blobCount + (Math.random() - 0.5) * 0.4;
+          const dist = 16 + Math.random() * 60;
+          blobs.push({
+            ox: Math.cos(ang) * dist,
+            oy: Math.sin(ang) * dist * 0.65,
+            r: 6 + Math.random() * 14,
+            isYolk: Math.random() < 0.45
+          });
+        }
+        const drips = [];
+        for (let i = 0; i < (qualityMode === 'high' ? 6 : 3); i++) {
+          drips.push({
+            ox: (Math.random() - 0.5) * 75,
+            oy: (Math.random() - 0.3) * 20,
+            len: 0,
+            maxLen: 30 + Math.random() * 55,
+            w: 4 + Math.random() * 6,
+            isYolk: Math.random() < 0.55
+          });
+        }
+        stains.push({ x: sx, y: sy, r: 34, blobs, drips });
+
+        const pCount = qualityMode === 'high' ? 30 : 12;
+        for (let i = 0; i < pCount; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 120 + Math.random() * 340;
+          splatParticles.push({
+            x: sx, y: sy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 120,
+            r: 4 + Math.random() * 9,
+            color: Math.random() < 0.55 ? '#ff9f1c' : '#fffdf0',
+            life: 0.9 + Math.random() * 0.5
+          });
+        }
+        popups.push({ x: sx, y: sy - 20, text: t('splatText'), color: '#ff4d4f', life: 1.0 });
+
+        ruinedPants += 1;
+        localStorage.setItem('slippery_egg_pants', String(ruinedPants));
+        pantsDisplay.textContent = ruinedPants;
+
+        if (score > bestScore) {
+          bestScore = score;
+          localStorage.setItem('slippery_egg_sec_best', String(bestScore));
+          bestDisplay.textContent = bestScore;
+        }
+
+        const stamps = t('failStamps');
+        const stamp = stamps[Math.floor(Math.random() * stamps.length)];
+        setTimeout(() => {
+          startPanel.style.display = 'none';
+          gameoverPanel.style.display = 'block';
+          failStamp.textContent = stamp;
+          failDesc.textContent = t('failDesc')(maxEggsHeld, ruinedPants);
+          failRank.textContent = getRankTitle(score);
+          failScoreLine.textContent = t('scoreLine')(score, bestScore);
+          overlay.classList.remove('hidden');
+        }, 560);
+      }
+
+      // --- Input (PC Mouse + Strict Single-Finger Touch on iPad/Phone) ---
+      let activeTouchId = null;
+      function updatePointer(clientX, clientY, isTouch = false) {
+        const rect = canvas.getBoundingClientRect();
+        const yOff = isTouch ? -38 : 0; // Keep chopsticks visible above finger on mobile/iPad!
+        stick.x = Math.max(16, Math.min(W - 16, clientX - rect.left));
+        stick.y = Math.max(90, Math.min(H - 60, clientY - rect.top + yOff));
+      }
+      canvas.addEventListener('mousemove', (e) => updatePointer(e.clientX, e.clientY, false));
+      canvas.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        // Strict single-finger control: only lock onto the first finger, ignore extra fingers
+        if (activeTouchId === null && e.changedTouches.length > 0) {
+          const touch = e.changedTouches[0];
+          activeTouchId = touch.identifier;
+          updatePointer(touch.clientX, touch.clientY, true);
+        }
+      }, { passive: false });
+      canvas.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        if (activeTouchId === null) return;
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          const touch = e.changedTouches[i];
+          if (touch.identifier === activeTouchId) {
+            updatePointer(touch.clientX, touch.clientY, true);
+            break;
+          }
+        }
+      }, { passive: false });
+      function releaseTouch(e) {
+        if (activeTouchId === null) return;
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          if (e.changedTouches[i].identifier === activeTouchId) {
+            activeTouchId = null;
+            break;
+          }
+        }
+      }
+      canvas.addEventListener('touchend', releaseTouch, { passive: false });
+      canvas.addEventListener('touchcancel', releaseTouch, { passive: false });
+
+      btnStart.addEventListener('click', resetGame);
+      btnRestart.addEventListener('click', resetGame);
+      btnLang.addEventListener('click', () => {
+        lang = lang === 'zh' ? 'en' : 'zh';
+        localStorage.setItem('slippery_egg_lang', lang);
+        applyLanguage();
+      });
+      btnGfx.addEventListener('click', () => {
+        setQuality(qualityMode === 'high' ? 'low' : 'high', true);
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          if (state === 'start' || (state === 'gameover' && !overlay.classList.contains('hidden'))) {
+            resetGame();
+          }
+        }
+      });
+
+      applyLanguage();
+
+      // --- Update Loop ---
+      let lastTime = performance.now();
+      function update(dt) {
+        // Auto-quality FPS monitor: smoothly downgrade on older phones if FPS < 44
+        if (autoQuality && qualityMode === 'high' && dt > 0) {
+          const fps = 1 / dt;
+          fpsSamples.push(fps);
+          if (fpsSamples.length > 45) {
+            const avg = fpsSamples.reduce((a, b) => a + b, 0) / fpsSamples.length;
+            fpsSamples = [];
+            if (avg < 44) {
+              lowFpsStreak++;
+              if (lowFpsStreak >= 2) setQuality('low', false);
+            } else {
+              lowFpsStreak = 0;
+            }
+          }
+        }
+
+        if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 45);
+        chefDish.tilt *= Math.exp(-4 * dt);
+
+        stick.vx = (stick.x - stick.prevX) / Math.max(dt, 0.001);
+        stick.vy = (stick.y - stick.prevY) / Math.max(dt, 0.001);
+        stick.prevX = stick.x;
+        stick.prevY = stick.y;
+
+        // Ambient steam in High quality mode
+        if (qualityMode === 'high' && Math.random() < 0.14) {
+          const sc = getSteakCircle();
+          steamParticles.push({
+            x: sc.cx + (Math.random() - 0.5) * sc.bowlRx * 1.2,
+            y: sc.topY + 12,
+            vy: -22 - Math.random() * 18,
+            r: 8 + Math.random() * 10,
+            life: 1.2
+          });
+        }
+        for (let i = steamParticles.length - 1; i >= 0; i--) {
+          const sp = steamParticles[i];
+          sp.y += sp.vy * dt;
+          sp.r += 10 * dt;
+          sp.life -= dt;
+          if (sp.life <= 0) steamParticles.splice(i, 1);
+        }
+
+        for (let i = popups.length - 1; i >= 0; i--) {
+          popups[i].y -= 42 * dt;
+          popups[i].life -= dt;
+          if (popups[i].life <= 0) popups.splice(i, 1);
+        }
+        for (let i = splatParticles.length - 1; i >= 0; i--) {
+          const p = splatParticles[i];
+          p.vy += 760 * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt;
+          if (p.life <= 0) splatParticles.splice(i, 1);
+        }
+        for (const st of stains) {
+          if (st.drips) {
+            for (const d of st.drips) {
+              if (d.len < d.maxLen) d.len += 55 * dt;
+            }
+          }
+        }
+
+        if (state !== 'playing') return;
+
+        nextDropTimer -= dt;
+        if (nextDropTimer <= 0) {
+          spawnEgg();
+          nextDropTimer = Math.max(2.1, 3.2 - eggs.length * 0.12);
+        }
+
+        const sc = getSteakCircle();
+        const pantsY = getPantsY();
+        const subSteps = 4;
+        const subDt = dt / subSteps;
+
+        for (let step = 0; step < subSteps; step++) {
+          for (const e of eggs) {
+            e.vy += 680 * subDt;
+
+            // Yolk inertia
+            const targetYolkX = -e.vx * 0.04;
+            e.yolkVx = (e.yolkVx + (targetYolkX - e.yolkOffX) * 26 * subDt) * Math.exp(-3.0 * subDt);
+            e.yolkOffX += e.yolkVx * subDt;
+            e.vx += e.yolkOffX * 10 * subDt;
+
+            // Random oil micro-slip
+            e.slipTimer -= subDt;
+            if (e.slipTimer <= 0 && e.onSteakFrames > 0) {
+              e.slipTimer = 1.0 + Math.random() * 1.2;
+              e.vx += (Math.random() < 0.5 ? -1 : 1) * (35 + Math.random() * 45);
+            }
+
+            e.x += e.vx * subDt;
+            e.y += e.vy * subDt;
+            e.rot += e.vx * 0.012 * subDt;
+            e.squashX += (1 - e.squashX) * 10 * subDt;
+            e.squashY += (1 - e.squashY) * 10 * subDt;
+
+            // 1. Steak Dome Collision
+            const dxS = e.x - sc.cx;
+            const dyS = e.y - sc.cy;
+            const distS = Math.hypot(dxS, dyS);
+            const minS = sc.r + e.r;
+            if (distS < minS && Math.abs(e.x - sc.cx) < sc.bowlRx * 1.05 && e.y < sc.bowlY + 12) {
+              const nx = dxS / distS;
+              const ny = dyS / distS;
+              e.x = sc.cx + nx * minS;
+              e.y = sc.cy + ny * minS;
+
+              const vn = e.vx * nx + e.vy * ny;
+              if (vn < 0) {
+                e.vx -= 1.22 * vn * nx;
+                e.vy -= 1.22 * vn * ny;
+                e.vx *= 0.996;
+                if (Math.abs(vn) > 120) {
+                  e.squashX = 1.24;
+                  e.squashY = 0.78;
+                  playBoing(0.5);
+                }
+              }
+              e.onSteakFrames++;
+            } else {
+              e.onSteakFrames = Math.max(0, e.onSteakFrames - 1);
+            }
+
+            // 2. Chopsticks Collision
+            const dxC = e.x - stick.x;
+            const dyC = e.y - stick.y;
+            const distC = Math.hypot(dxC, dyC);
+            const minC = e.r + stick.r;
+            if (distC < minC && distC > 0.001) {
+              const nx = dxC / distC;
+              const ny = dyC / distC;
+              e.x = stick.x + nx * minC;
+              e.y = stick.y + ny * minC;
+
+              const relVx = e.vx - stick.vx * 0.48;
+              const relVy = e.vy - stick.vy * 0.48;
+              const vn = relVx * nx + relVy * ny;
+              if (vn < 0) {
+                const stickSpeed = Math.hypot(stick.vx, stick.vy);
+                const bounce = stickSpeed > 750 ? 1.45 : 1.15;
+                e.vx -= bounce * vn * nx;
+                e.vy -= bounce * vn * ny;
+                e.vx = Math.max(-520, Math.min(520, e.vx));
+                e.vy = Math.max(-480, Math.min(520, e.vy));
+                e.squashX = 1.2;
+                e.squashY = 0.82;
+                if (step === 0) playBoing(Math.min(1.8, stickSpeed / 400));
+              }
+            }
+
+            if (e.x < e.r) { e.x = e.r; e.vx = Math.abs(e.vx) * 0.6; }
+            if (e.x > W - e.r) { e.x = W - e.r; e.vx = -Math.abs(e.vx) * 0.6; }
+          }
+
+          // 3. Egg-to-Egg Collisions
+          for (let i = 0; i < eggs.length; i++) {
+            for (let j = i + 1; j < eggs.length; j++) {
+              const a = eggs[i], b = eggs[j];
+              const dx = b.x - a.x;
+              const dy = b.y - a.y;
+              const dist = Math.hypot(dx, dy);
+              const minD = a.r + b.r - 2;
+              if (dist < minD && dist > 0.001) {
+                const nx = dx / dist;
+                const ny = dy / dist;
+                const overlap = (minD - dist) * 0.5;
+                a.x -= nx * overlap; a.y -= ny * overlap;
+                b.x += nx * overlap; b.y += ny * overlap;
+
+                const rvx = b.vx - a.vx;
+                const rvy = b.vy - a.vy;
+                const vn = rvx * nx + rvy * ny;
+                if (vn < 0) {
+                  const imp = -0.62 * vn;
+                  a.vx -= imp * nx; a.vy -= imp * ny;
+                  b.vx += imp * nx; b.vy += imp * ny;
+                }
+                if (a.onSteakFrames > 0 && b.y < a.y) b.onSteakFrames = Math.max(b.onSteakFrames, 6);
+                else if (b.onSteakFrames > 0 && a.y < b.y) a.onSteakFrames = Math.max(a.onSteakFrames, 6);
+              }
+            }
+          }
+        }
+
+        // Scoring: 1 egg on bowl = 1 pt/sec, 2 eggs = 2 pts/sec, n eggs = n pts/sec!
+        let activeEggs = 0;
+        for (const e of eggs) {
+          if (e.onSteakFrames > 0 && Math.abs(e.x - sc.cx) < sc.bowlRx * 1.15 && e.y < sc.bowlY + 25) {
+            activeEggs++;
+          }
+        }
+        if (activeEggs > maxEggsHeld) maxEggsHeld = activeEggs;
+
+        if (activeEggs > 0) {
+          const prevInt = Math.floor(scoreFloat);
+          scoreFloat += activeEggs * dt;
+          score = Math.floor(scoreFloat);
+          scoreDisplay.textContent = String(score);
+          rateDisplay.textContent = t('rateFmt')(activeEggs);
+
+          if (activeEggs > prevActiveEggs) {
+            playDing();
+            popups.push({ x: sc.cx, y: sc.topY - 40, text: `+${activeEggs}/s!`, color: '#ffd166', life: 0.8 });
+          } else if (score > prevInt) {
+            playDing();
+          }
+        } else {
+          rateDisplay.textContent = t('catchIt');
+        }
+        prevActiveEggs = activeEggs;
+
+        for (const e of eggs) {
+          if (e.y > pantsY + 18) {
+            triggerGameOver(e);
+            return;
+          }
+        }
+      }
+
+      // --- Render ---
+      function drawBackground() {
+        if (qualityMode === 'high') {
+          const grad = ctx.createLinearGradient(0, 0, 0, H);
+          grad.addColorStop(0, '#4f3320');
+          grad.addColorStop(0.24, '#6a462d');
+          grad.addColorStop(0.25, '#edd09e');
+          grad.addColorStop(0.75, '#d6a667');
+          grad.addColorStop(0.76, '#332318');
+          grad.addColorStop(1, '#1f150e');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, W, H);
+
+          // Subtle wood grain
+          ctx.strokeStyle = 'rgba(130, 78, 30, 0.12)';
+          ctx.lineWidth = 2;
+          for (let y = H * 0.30; y < H * 0.74; y += 32) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(W, y + Math.sin(y) * 3);
+            ctx.stroke();
+          }
+        } else {
+          // Fast flat fills for Lite Engine
+          ctx.fillStyle = '#5c3c26';
+          ctx.fillRect(0, 0, W, H * 0.25);
+          ctx.fillStyle = '#e2bc82';
+          ctx.fillRect(0, H * 0.25, W, H * 0.50);
+          ctx.fillStyle = '#2b1d14';
+          ctx.fillRect(0, H * 0.75, W, H * 0.25);
+        }
+        ctx.fillStyle = '#b5844c';
+        ctx.fillRect(0, H * 0.245, W, 6);
+        ctx.fillStyle = '#a4723b';
+        ctx.fillRect(0, H * 0.745, W, 12);
+      }
+
+      function drawLegsAndJeans() {
+        const py = getPantsY();
+        ctx.save();
+        if (qualityMode === 'high') {
+          const jL = ctx.createLinearGradient(W * 0.12, py, W * 0.48, py);
+          jL.addColorStop(0, '#4f78a6'); jL.addColorStop(0.5, '#7da7d4'); jL.addColorStop(1, '#43678f');
+          ctx.fillStyle = jL;
+        } else {
+          ctx.fillStyle = '#6892bf';
+        }
+        ctx.beginPath();
+        ctx.roundRect(W * 0.11, py, W * 0.37, H - py + 30, [48, 34, 0, 0]);
+        ctx.fill();
+        ctx.strokeStyle = '#365475';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        if (qualityMode === 'high') {
+          const jR = ctx.createLinearGradient(W * 0.52, py, W * 0.89, py);
+          jR.addColorStop(0, '#43678f'); jR.addColorStop(0.5, '#7da7d4'); jR.addColorStop(1, '#4f78a6');
+          ctx.fillStyle = jR;
+        } else {
+          ctx.fillStyle = '#6892bf';
+        }
+        ctx.beginPath();
+        ctx.roundRect(W * 0.52, py, W * 0.37, H - py + 30, [34, 48, 0, 0]);
+        ctx.fill();
+        ctx.stroke();
+
+        // Stitching
+        ctx.strokeStyle = 'rgba(255, 222, 155, 0.55)';
+        ctx.setLineDash([6, 5]);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(W * 0.29, py + 12); ctx.lineTo(W * 0.29, H);
+        ctx.moveTo(W * 0.71, py + 12); ctx.lineTo(W * 0.71, H);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(t('jeansLabel'), W * 0.5, H - 14);
+
+        // Exaggerated scattered egg stains
+        for (const st of stains) {
+          ctx.save();
+          ctx.translate(st.x, st.y);
+          ctx.fillStyle = 'rgba(255, 252, 235, 0.9)';
+          ctx.beginPath();
+          ctx.ellipse(0, 4, st.r * 1.85, st.r * 1.15, 0.15, 0, Math.PI * 2);
+          ctx.fill();
+          for (const b of st.blobs) {
+            ctx.fillStyle = b.isYolk ? 'rgba(255, 165, 20, 0.92)' : 'rgba(255, 252, 235, 0.88)';
+            ctx.beginPath();
+            ctx.ellipse(b.ox, b.oy, b.r * 1.2, b.r * 0.8, b.ox * 0.05, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          for (const d of st.drips) {
+            ctx.strokeStyle = d.isYolk ? '#ff9f1c' : 'rgba(255, 252, 235, 0.9)';
+            ctx.lineWidth = d.w;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(d.ox, d.oy);
+            ctx.lineTo(d.ox, d.oy + d.len);
+            ctx.stroke();
+          }
+          ctx.fillStyle = '#ff9f1c';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, st.r * 0.85, st.r * 0.62, -0.1, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffe066';
+          ctx.beginPath();
+          ctx.ellipse(-6, -6, st.r * 0.3, st.r * 0.18, -0.4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      function drawChefDish() {
+        ctx.save();
+        ctx.translate(chefDish.x, chefDish.y);
+        ctx.rotate(chefDish.tilt);
+        ctx.fillStyle = '#274878';
+        ctx.beginPath();
+        ctx.arc(0, 0, 32, 0, Math.PI, false);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#dce6f2';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+
+        if (chefDish.text && state === 'playing') {
+          ctx.fillStyle = '#ffe8c2';
+          ctx.font = 'bold 14px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(chefDish.text, chefDish.x, chefDish.y - 16);
+        }
+      }
+
+      function drawBowlAndSteak() {
+        const sc = getSteakCircle();
+
+        // Rising steam wisps (High quality)
+        if (qualityMode === 'high') {
+          for (const sp of steamParticles) {
+            ctx.fillStyle = `rgba(255, 255, 255, ${sp.life * 0.14})`;
+            ctx.beginPath();
+            ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Bowl shadow
+        ctx.fillStyle = 'rgba(45, 22, 6, 0.28)';
+        ctx.beginPath();
+        ctx.ellipse(sc.cx, sc.bowlY + 78, sc.bowlRx * 1.04, 18, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Ceramic Bowl
+        ctx.fillStyle = '#f8f9fa';
+        ctx.beginPath();
+        ctx.arc(sc.cx, sc.bowlY + 12, sc.bowlRx * 1.06, 0, Math.PI, false);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#d3dae6';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        // Rice
+        ctx.fillStyle = '#fffdf7';
+        ctx.beginPath();
+        ctx.ellipse(sc.cx, sc.bowlY + 8, sc.bowlRx * 1.02, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Glossy Dome Hamburg Steak
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(sc.cx, sc.bowlY + 4, sc.bowlRx, 56, 0, Math.PI, 0, false);
+        ctx.ellipse(sc.cx, sc.bowlY + 4, sc.bowlRx, 18, 0, 0, Math.PI, false);
+        ctx.clip();
+
+        if (qualityMode === 'high') {
+          const grad = ctx.createRadialGradient(sc.cx - 25, sc.topY + 10, 10, sc.cx, sc.bowlY, sc.bowlRx * 1.15);
+          grad.addColorStop(0, '#c86a31');
+          grad.addColorStop(0.55, '#7c3614');
+          grad.addColorStop(1, '#471a06');
+          ctx.fillStyle = grad;
+        } else {
+          ctx.fillStyle = '#853c18';
+        }
+        ctx.beginPath();
+        ctx.arc(sc.cx, sc.cy, sc.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Oily shine
+        ctx.fillStyle = 'rgba(255, 238, 195, 0.36)';
+        ctx.beginPath();
+        ctx.ellipse(sc.cx - 28, sc.topY + 16, 38, 9, -0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawEgg(e) {
+        ctx.save();
+        ctx.translate(e.x, e.y);
+        ctx.rotate(e.rot * 0.3);
+        ctx.scale(e.squashX, e.squashY);
+
+        if (qualityMode === 'high') {
+          ctx.fillStyle = 'rgba(40, 20, 5, 0.16)';
+          ctx.beginPath();
+          ctx.ellipse(0, e.r * 0.72, e.r * 0.9, e.r * 0.3, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = 'rgba(255, 253, 245, 0.95)';
+        ctx.beginPath();
+        ctx.ellipse(0, 1, e.r * 1.12, e.r * 0.88, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(215, 200, 175, 0.85)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        const yx = Math.max(-8, Math.min(8, e.yolkOffX));
+        if (qualityMode === 'high') {
+          const yGrad = ctx.createRadialGradient(yx - 3, -3, 2, yx, 0, e.r * 0.6);
+          yGrad.addColorStop(0, '#ffe066');
+          yGrad.addColorStop(0.6, '#ff9f1c');
+          yGrad.addColorStop(1, '#e76f00');
+          ctx.fillStyle = yGrad;
+        } else {
+          ctx.fillStyle = '#ff9f1c';
+        }
+        ctx.beginPath();
+        ctx.arc(yx, 0, e.r * 0.56, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+        ctx.beginPath();
+        ctx.ellipse(yx - 4, -4, 4, 2.2, -0.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawChopsticks() {
+        ctx.save();
+        ctx.translate(stick.x, stick.y);
+
+        ctx.fillStyle = 'rgba(255, 209, 102, 0.22)';
+        ctx.beginPath();
+        ctx.arc(0, 0, stick.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#2b1b12';
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(-10, -6); ctx.lineTo(150, -56);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-10, 6); ctx.lineTo(155, -28);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffd166';
+        ctx.beginPath();
+        ctx.arc(-10, -6, 3.5, 0, Math.PI * 2);
+        ctx.arc(-10, 6, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawPopups() {
+        for (const p of popups) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, p.life * 2);
+          ctx.font = '900 22px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#3d1c00';
+          ctx.fillText(p.text, p.x + 2, p.y + 2);
+          ctx.fillStyle = p.color;
+          ctx.fillText(p.text, p.x, p.y);
+          ctx.restore();
+        }
+      }
+
+      function render() {
+        ctx.save();
+        if (screenShake > 0) {
+          ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+        }
+
+        drawBackground();
+        drawLegsAndJeans();
+        drawChefDish();
+        drawBowlAndSteak();
+        for (const e of eggs) drawEgg(e);
+        for (const p of splatParticles) {
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        drawChopsticks();
+        drawPopups();
+
+        ctx.restore();
+      }
+
+      function loop(now) {
+        const dt = Math.min(0.033, (now - lastTime) / 1000);
+        lastTime = now;
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
