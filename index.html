@@ -840,35 +840,53 @@
         }, 560);
       }
 
-      // --- Input (PC Mouse + Strict Single-Finger Touch on iPad/Phone) ---
+      // --- Input (PC Mouse + Strict Single-Finger Relative Drag on iPad/Phone) ---
       let activeTouchId = null;
-      function updatePointer(clientX, clientY, isTouch = false) {
-        const rect = canvas.getBoundingClientRect();
-        const yOff = isTouch ? -38 : 0; // Keep chopsticks visible above finger on mobile/iPad!
-        stick.x = Math.max(16, Math.min(W - 16, clientX - rect.left));
-        stick.y = Math.max(90, Math.min(H - 60, clientY - rect.top + yOff));
+      let touchAnchorX = 0, touchAnchorY = 0;
+      let stickAnchorX = 0, stickAnchorY = 0;
+
+      function setStickPos(x, y) {
+        stick.x = Math.max(16, Math.min(W - 16, x));
+        stick.y = Math.max(90, Math.min(H - 60, y));
       }
-      canvas.addEventListener('mousemove', (e) => updatePointer(e.clientX, e.clientY, false));
+
+      canvas.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        setStickPos(e.clientX - rect.left, e.clientY - rect.top);
+      });
+
       canvas.addEventListener('touchstart', (e) => {
         e.preventDefault();
-        // Strict single-finger control: only lock onto the first finger, ignore extra fingers
+        // Strict single-finger relative drag: NO teleporting on touch!
+        // Put your finger comfortably anywhere (e.g. lower screen) to steer chopsticks with zero obstruction.
         if (activeTouchId === null && e.changedTouches.length > 0) {
           const touch = e.changedTouches[0];
+          const rect = canvas.getBoundingClientRect();
           activeTouchId = touch.identifier;
-          updatePointer(touch.clientX, touch.clientY, true);
+          touchAnchorX = touch.clientX - rect.left;
+          touchAnchorY = touch.clientY - rect.top;
+          stickAnchorX = stick.x;
+          stickAnchorY = stick.y;
+          stick.prevX = stick.x;
+          stick.prevY = stick.y;
         }
       }, { passive: false });
+
       canvas.addEventListener('touchmove', (e) => {
         e.preventDefault();
         if (activeTouchId === null) return;
+        const rect = canvas.getBoundingClientRect();
         for (let i = 0; i < e.changedTouches.length; i++) {
           const touch = e.changedTouches[i];
           if (touch.identifier === activeTouchId) {
-            updatePointer(touch.clientX, touch.clientY, true);
+            const dx = (touch.clientX - rect.left) - touchAnchorX;
+            const dy = (touch.clientY - rect.top) - touchAnchorY;
+            setStickPos(stickAnchorX + dx, stickAnchorY + dy);
             break;
           }
         }
       }, { passive: false });
+
       function releaseTouch(e) {
         if (activeTouchId === null) return;
         for (let i = 0; i < e.changedTouches.length; i++) {
