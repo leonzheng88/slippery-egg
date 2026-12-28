@@ -176,23 +176,84 @@
       0% { transform: scale(2.2) rotate(-14deg); opacity: 0; }
       100% { transform: scale(1) rotate(-6deg); opacity: 1; }
     }
-    .fail-desc {
-      font-size: 15px;
+    .fail-card {
+      background: rgba(34, 20, 10, 0.88);
+      border: 2px solid rgba(255, 209, 102, 0.65);
+      border-radius: 18px;
+      padding: 20px 22px 18px;
+      width: 100%;
+      max-width: 350px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+      margin-bottom: 18px;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0 14px;
+    }
+    .stat-tile {
+      background: rgba(255, 243, 220, 0.08);
+      border: 1.5px solid rgba(255, 209, 102, 0.3);
+      border-radius: 12px;
+      padding: 10px 8px;
+    }
+    .stat-val {
+      font-size: 32px;
+      font-weight: 900;
+      color: #ffd166;
+      line-height: 1.1;
+      text-shadow: 0 2px 0 #7a3e00;
+    }
+    .stat-lbl {
+      font-size: 11px;
+      color: #e8cfa8;
+      margin-top: 4px;
       font-weight: 700;
+    }
+    .new-best-badge {
+      display: inline-block;
+      background: #ff4d4f;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    .fail-desc {
+      font-size: 14px;
+      font-weight: 600;
       color: #ffe8c2;
-      margin-bottom: 12px;
-      max-width: 360px;
-      line-height: 1.5;
+      margin-bottom: 10px;
+      line-height: 1.55;
     }
     .rank-tag {
       display: inline-block;
-      background: #ffd166;
+      background: linear-gradient(90deg, #ffd166, #ffb703);
       color: #3d1c00;
-      font-weight: 800;
+      font-weight: 900;
       font-size: 13px;
       padding: 5px 14px;
       border-radius: 999px;
-      margin-bottom: 20px;
+      margin-bottom: 6px;
+    }
+    .device-pill {
+      position: absolute;
+      bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20, 12, 6, 0.72);
+      border: 1px solid rgba(255, 209, 102, 0.35);
+      color: #ffe8c2;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      z-index: 12;
+      white-space: nowrap;
+      pointer-events: none;
     }
     .btn-primary {
       background: linear-gradient(180deg, #ff9f1c, #e07a00);
@@ -251,16 +312,29 @@
         <div class="hint" id="ui-hint">点击按钮 / 空格键开始（支持PC、iPad、手机）</div>
       </div>
 
-      <div id="gameover-panel" style="display:none;">
+      <div id="gameover-panel" style="display:none; width:100%; display:none;">
         <div class="stamp" id="fail-stamp">【裤子：谢谢款待】</div>
-        <div class="fail-desc" id="fail-desc"></div>
-        <div class="rank-tag" id="fail-rank"></div>
+        <div class="fail-card">
+          <div class="rank-tag" id="fail-rank"></div>
+          <div class="stats-grid">
+            <div class="stat-tile">
+              <div class="stat-val" id="res-score">0</div>
+              <div class="stat-lbl" id="lbl-res-score">本局总分</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-val" id="res-eggs">0</div>
+              <div class="stat-lbl" id="lbl-res-eggs">最高同时叠蛋</div>
+            </div>
+          </div>
+          <div class="fail-desc" id="fail-desc"></div>
+          <div class="hint" id="fail-score-line" style="margin-top:4px;"></div>
+        </div>
         <div>
           <button class="btn-primary" id="btn-restart">换条裤子再来！</button>
         </div>
-        <div class="hint" id="fail-score-line"></div>
       </div>
     </div>
+    <div class="device-pill" id="device-pill">检测设备中...</div>
   </div>
 
   <script>
@@ -287,8 +361,13 @@
       const failStamp = document.getElementById('fail-stamp');
       const failDesc = document.getElementById('fail-desc');
       const failRank = document.getElementById('fail-rank');
+      const resScore = document.getElementById('res-score');
+      const resEggs = document.getElementById('res-eggs');
+      const lblResScore = document.getElementById('lbl-res-score');
+      const lblResEggs = document.getElementById('lbl-res-eggs');
       const btnRestart = document.getElementById('btn-restart');
       const failScoreLine = document.getElementById('fail-score-line');
+      const devicePill = document.getElementById('device-pill');
 
       // --- i18n (Chinese & English) ---
       const I18N = {
@@ -307,12 +386,21 @@
           chefQuotes: ['老板：加蛋！', '再来一颗！', '老板大气！', '接稳了嗷！', '手别抖！', '又来一颗！'],
           failStamps: ['【裤子：谢谢款待】', '【丝滑入裆】', '【白裤子终结者】', '【干洗费 +¥50】'],
           splatText: '啪叽!!',
-          failDesc: (maxE, p) => `蛋在牛仔裤上炸开了！最多同时稳住 ${maxE} 颗，累计干洗费 ¥${p * 50}`,
-          scoreLine: (sc, best) => `本次得分：${sc} 分 | 最高记录：${best} 分`,
+          resScoreLbl: '本局总分',
+          resEggsLbl: '最高同时叠蛋',
+          eggUnit: '颗',
+          newBest: '新纪录!',
+          failDesc: (p) => `温泉蛋精准空降牛仔裤！老板已为你记账干洗费 ¥${p * 50}，下次一定稳住！`,
+          scoreLine: (best) => `历史最高分：${best} 分`,
           ranks: ['称号：裤子比碗装得多', '称号：这蛋有自己的想法', '称号：牛顿看了都摇头', '称号：筷子焊在手上了', '称号：米其林叠蛋大师'],
           langBtn: 'EN',
           gfxHigh: '高清引擎',
-          gfxLow: '流畅引擎'
+          gfxLow: '流畅引擎',
+          devNames: {
+            pc_high: '💻 高配电脑', pc_low: '💻 普通电脑',
+            pad_high: '📲 高配平板/iPad', pad_low: '📲 普通老平板',
+            phone_high: '📱 高配手机', phone_low: '📱 普通老手机'
+          }
         },
         en: {
           title: 'SLIPPERY EGG!',
@@ -329,17 +417,33 @@
           chefQuotes: ['Chef: +1 Egg!', 'Another one!', 'Catch it!', 'Don\'t shake!', 'More eggs!', 'Incoming!'],
           failStamps: ['JEANS RUINED!', 'SILKY DISASTER!', 'LAUNDRY +$15', 'EGGED!'],
           splatText: 'SPLAT!!',
-          failDesc: (maxE, p) => `Egg splattered all over your jeans! Max held: ${maxE} eggs • Laundry bill: $${p * 15}`,
-          scoreLine: (sc, best) => `Score: ${sc} pts | Best: ${best} pts`,
+          resScoreLbl: 'TOTAL SCORE',
+          resEggsLbl: 'MAX EGGS HELD',
+          eggUnit: '',
+          newBest: 'NEW!',
+          failDesc: (p) => `Bullseye on your fresh jeans! Total laundry bill: $${p * 15}. Shake it off and try again!`,
+          scoreLine: (best) => `All-Time Best: ${best} pts`,
           ranks: ['Rank: Jeans Ate More', 'Rank: Egg Has Free Will', 'Rank: Newton Is Crying', 'Rank: Chopstick Ninja', 'Rank: Michelin Egg Master'],
           langBtn: '中文',
           gfxHigh: 'HD Engine',
-          gfxLow: 'Lite Engine'
+          gfxLow: 'Lite Engine',
+          devNames: {
+            pc_high: '💻 High-Spec PC', pc_low: '💻 Standard PC',
+            pad_high: '📲 Pro Tablet/iPad', pad_low: '📲 Classic Tablet',
+            phone_high: '📱 Pro Phone', phone_low: '📱 Classic Phone'
+          }
         }
       };
 
       let lang = localStorage.getItem('slippery_egg_lang') || ((navigator.language || '').startsWith('zh') ? 'zh' : 'en');
       function t(key) { return I18N[lang][key]; }
+
+      function updateDeviceBadge() {
+        const key = `${deviceInfo.form}_${deviceInfo.tier}`;
+        const devLabel = t('devNames')[key] || key;
+        const engLabel = qualityMode === 'high' ? t('gfxHigh') : t('gfxLow');
+        devicePill.textContent = `${devLabel} · ${engLabel}`;
+      }
 
       function applyLanguage() {
         document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
@@ -350,29 +454,66 @@
         uiHint.textContent = t('hint');
         lblBest.textContent = t('best');
         lblPants.textContent = t('pants');
+        lblResScore.textContent = t('resScoreLbl');
+        lblResEggs.textContent = t('resEggsLbl');
         btnLang.textContent = t('langBtn');
         btnGfx.textContent = qualityMode === 'high' ? t('gfxHigh') : t('gfxLow');
+        updateDeviceBadge();
         if (state === 'start') rateDisplay.textContent = t('waiting');
       }
 
-      // --- Adaptive Graphics Engine (Auto-switch High/Low for Modern vs Older Phones) ---
-      let qualityMode = 'high'; // 'high' | 'low'
+      // --- Smart Device & Performance Tier Auto-Detection (PC / iPad / Phone × High / Low) ---
+      let qualityMode = 'high';
       let autoQuality = true;
       let fpsSamples = [];
       let lowFpsStreak = 0;
 
-      function detectInitialQuality() {
+      function detectDeviceProfile() {
+        const ua = navigator.userAgent || '';
+        const hasTouch = (navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window;
+        const minSide = Math.min(window.screen.width || W, window.screen.height || H);
+
+        // 1. Form factor: iPad/Tablet vs Smartphone vs Desktop PC
+        let form = 'pc';
+        const isIPadOS = navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1;
+        if (/iPad|Tablet|PlayBook|Silk/i.test(ua) || isIPadOS || (hasTouch && minSide >= 600)) {
+          form = 'pad';
+        } else if (/Mobi|Android|iPhone|iPod/i.test(ua) || (hasTouch && minSide < 600)) {
+          form = 'phone';
+        }
+
+        // 2. Hardware tier: High-spec vs Older/Low-spec
         const cores = navigator.hardwareConcurrency || 4;
         const mem = navigator.deviceMemory || 4;
-        if (cores <= 2 || mem <= 2) return 'low';
-        return 'high';
+        const pixelRatio = window.devicePixelRatio || 1;
+        let lowGpu = false;
+        try {
+          const testCanvas = document.createElement('canvas');
+          const gl = testCanvas.getContext('webgl') || testCanvas.getContext('experimental-webgl');
+          if (gl) {
+            const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+            if (dbg) {
+              const renderer = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '');
+              if (/Mali-4|Mali-T|Adreno \(TM\) [34]|PowerVR SGX|SwiftShader|llvmpipe/i.test(renderer)) {
+                lowGpu = true;
+              }
+            }
+          }
+        } catch (_) {}
+
+        const isLowSpec = lowGpu || cores <= 2 || mem <= 2 || (form !== 'pc' && pixelRatio < 1.5 && cores <= 4);
+        return { form, tier: isLowSpec ? 'low' : 'high' };
       }
-      qualityMode = detectInitialQuality();
+
+      const deviceInfo = detectDeviceProfile();
+      qualityMode = deviceInfo.tier;
 
       function setQuality(mode, manual = false) {
         qualityMode = mode;
         if (manual) autoQuality = false;
+        else if (mode === 'low') deviceInfo.tier = 'low';
         btnGfx.textContent = qualityMode === 'high' ? t('gfxHigh') : t('gfxLow');
+        updateDeviceBadge();
         resize();
       }
 
@@ -675,7 +816,8 @@
         localStorage.setItem('slippery_egg_pants', String(ruinedPants));
         pantsDisplay.textContent = ruinedPants;
 
-        if (score > bestScore) {
+        const isNewBest = score > bestScore;
+        if (isNewBest) {
           bestScore = score;
           localStorage.setItem('slippery_egg_sec_best', String(bestScore));
           bestDisplay.textContent = bestScore;
@@ -685,11 +827,15 @@
         const stamp = stamps[Math.floor(Math.random() * stamps.length)];
         setTimeout(() => {
           startPanel.style.display = 'none';
-          gameoverPanel.style.display = 'block';
+          gameoverPanel.style.display = 'flex';
+          gameoverPanel.style.flexDirection = 'column';
+          gameoverPanel.style.alignItems = 'center';
           failStamp.textContent = stamp;
-          failDesc.textContent = t('failDesc')(maxEggsHeld, ruinedPants);
           failRank.textContent = getRankTitle(score);
-          failScoreLine.textContent = t('scoreLine')(score, bestScore);
+          resScore.innerHTML = `${score}${isNewBest ? `<span class="new-best-badge">${t('newBest')}</span>` : ''}`;
+          resEggs.textContent = `${maxEggsHeld}${t('eggUnit')}`;
+          failDesc.textContent = t('failDesc')(ruinedPants);
+          failScoreLine.textContent = t('scoreLine')(bestScore);
           overlay.classList.remove('hidden');
         }, 560);
       }
