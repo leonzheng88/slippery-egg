@@ -338,10 +338,6 @@
           <div><span id="lbl-best">最高记录</span>: <span id="best-display">0</span></div>
           <div class="pants-stat"><span id="lbl-pants">已毁牛仔裤</span>: <span id="pants-display">0</span></div>
         </div>
-        <div class="controls-row">
-          <button class="pill-btn" id="btn-lang">EN</button>
-          <button class="pill-btn" id="btn-gfx">HD</button>
-        </div>
       </div>
     </div>
 
@@ -394,8 +390,6 @@
       const pantsDisplay = document.getElementById('pants-display');
       const lblBest = document.getElementById('lbl-best');
       const lblPants = document.getElementById('lbl-pants');
-      const btnLang = document.getElementById('btn-lang');
-      const btnGfx = document.getElementById('btn-gfx');
       const overlay = document.getElementById('overlay');
       const startPanel = document.getElementById('start-panel');
       const gameoverPanel = document.getElementById('gameover-panel');
@@ -480,7 +474,8 @@
         }
       };
 
-      let lang = localStorage.getItem('slippery_egg_lang') || ((navigator.language || '').startsWith('zh') ? 'zh' : 'en');
+      const sysLang = (navigator.language || (navigator.languages && navigator.languages[0]) || 'en').toLowerCase();
+      const lang = sysLang.startsWith('zh') ? 'zh' : 'en';
       function t(key) { return I18N[lang][key]; }
 
       function updateDeviceBadge() {
@@ -501,8 +496,6 @@
         lblPants.textContent = t('pants');
         lblResScore.textContent = t('resScoreLbl');
         lblResEggs.textContent = t('resEggsLbl');
-        btnLang.textContent = t('langBtn');
-        btnGfx.textContent = qualityMode === 'high' ? t('gfxHigh') : t('gfxLow');
         updateDeviceBadge();
         if (state === 'start') rateDisplay.textContent = t('waiting');
       }
@@ -559,7 +552,6 @@
         else if (mode === 'low') deviceInfo.tier = 'low';
         document.body.classList.toggle('gfx-high', qualityMode === 'high');
         document.body.classList.toggle('gfx-low', qualityMode !== 'high');
-        btnGfx.textContent = qualityMode === 'high' ? t('gfxHigh') : t('gfxLow');
         updateDeviceBadge();
         resize();
       }
@@ -950,14 +942,6 @@
 
       btnStart.addEventListener('click', resetGame);
       btnRestart.addEventListener('click', resetGame);
-      btnLang.addEventListener('click', () => {
-        lang = lang === 'zh' ? 'en' : 'zh';
-        localStorage.setItem('slippery_egg_lang', lang);
-        applyLanguage();
-      });
-      btnGfx.addEventListener('click', () => {
-        setQuality(qualityMode === 'high' ? 'low' : 'high', true);
-      });
       window.addEventListener('keydown', (e) => {
         if (e.code === 'Space') {
           e.preventDefault();
