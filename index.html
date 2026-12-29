@@ -1310,12 +1310,6 @@
       function drawBowlAndSteak() {
         const sc = getSteakCircle();
 
-        // Bowl ambient shadow on oak counter
-        ctx.fillStyle = 'rgba(52, 26, 8, 0.32)';
-        ctx.beginPath();
-        ctx.ellipse(sc.cx, sc.bowlY + 80, sc.bowlRx * 1.06, 20, 0, 0, Math.PI * 2);
-        ctx.fill();
-
         // Japanese Ceramic Bowl with subtle warm shading
         if (qualityMode === 'high') {
           const bGrad = ctx.createLinearGradient(sc.cx - sc.bowlRx, sc.bowlY, sc.cx + sc.bowlRx, sc.bowlY + 85);
@@ -1482,17 +1476,6 @@
       function drawChopsticks() {
         ctx.save();
         ctx.translate(stick.x, stick.y);
-
-        // Soft 3D cast shadow on the oak counter (High-spec Apple Pro visual only)
-        if (qualityMode === 'high') {
-          ctx.strokeStyle = 'rgba(40, 18, 4, 0.22)';
-          ctx.lineCap = 'round';
-          ctx.lineWidth = 7;
-          ctx.beginPath();
-          ctx.moveTo(-6, 16); ctx.lineTo(154, -34);
-          ctx.moveTo(-6, 26); ctx.lineTo(159, -8);
-          ctx.stroke();
-        }
 
         // Tactile contact glow ring
         ctx.fillStyle = qualityMode === 'high' ? 'rgba(255, 224, 130, 0.24)' : 'rgba(255, 209, 102, 0.2)';
