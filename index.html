@@ -82,7 +82,7 @@
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.25);
     }
     .score-box.pop {
-      transform: scale(1.07);
+      transform: scale(1.08);
     }
     .score-num {
       font-size: 38px;
@@ -104,7 +104,6 @@
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 8px;
     }
     .best-box {
       background: rgba(24, 16, 10, 0.72);
@@ -127,31 +126,6 @@
       margin-top: 3px;
       font-size: 11px;
       color: #ff9f9f;
-    }
-    .controls-row {
-      display: flex;
-      gap: 6px;
-      pointer-events: auto;
-    }
-    .pill-btn {
-      background: rgba(24, 16, 10, 0.72);
-      color: #ffe299;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.12s ease, background 0.15s ease;
-    }
-    body.gfx-high .pill-btn {
-      background: rgba(28, 18, 12, 0.52);
-      backdrop-filter: blur(14px) saturate(160%);
-      -webkit-backdrop-filter: blur(14px) saturate(160%);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-    }
-    .pill-btn:active {
-      transform: scale(0.94);
     }
     #overlay {
       position: absolute;
@@ -217,7 +191,7 @@
       width: 100%;
       max-width: 348px;
       box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     body.gfx-high .fail-card {
       background: rgba(30, 20, 14, 0.64);
@@ -279,42 +253,43 @@
       margin-bottom: 4px;
       box-shadow: 0 4px 12px rgba(255, 183, 3, 0.3);
     }
-    .device-pill {
-      position: absolute;
-      bottom: calc(8px + env(safe-area-inset-bottom, 0px));
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(20, 12, 6, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: rgba(255, 244, 224, 0.88);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 12px;
-      border-radius: 999px;
-      z-index: 12;
-      white-space: nowrap;
-      pointer-events: none;
-    }
-    body.gfx-high .device-pill {
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
     }
     .btn-primary {
       background: linear-gradient(180deg, #ffab2e 0%, #f07d00 100%);
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.45);
       border-radius: 999px;
-      padding: 15px 40px;
-      font-size: 18px;
+      padding: 14px 34px;
+      font-size: 17px;
       font-weight: 800;
       letter-spacing: 0.3px;
       cursor: pointer;
       box-shadow: 0 10px 26px rgba(240, 125, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.5);
-      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     .btn-primary:active {
       transform: scale(0.95);
-      box-shadow: 0 4px 14px rgba(240, 125, 0, 0.35);
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff5e0;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      padding: 13px 22px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .btn-secondary:active {
+      transform: scale(0.95);
+      background: rgba(255, 255, 255, 0.22);
     }
     .hint {
       margin-top: 14px;
@@ -329,7 +304,7 @@
     <canvas id="canvas"></canvas>
 
     <div id="hud">
-      <div class="score-box">
+      <div class="score-box" id="score-box">
         <div class="score-num" id="score-display">0</div>
         <div class="score-label" id="rate-display">等待接蛋...</div>
       </div>
@@ -346,14 +321,14 @@
         <div class="title-badge" id="ui-title">滑蛋！</div>
         <div class="subtitle" id="ui-subtitle">
           老板会不停从上面扔温泉蛋下来！<br/>
-          用<b>筷子</b>稳住它们：1颗蛋每秒+1分，2颗每秒+2分，以此类推！<br/>
-          千万别让蛋滑到下面的<b>牛仔裤</b>上！
+          单指轻轻滑动用<b>筷子</b>稳住它们，动作太猛会把蛋抽飞！<br/>
+          千万别让任何一颗滑到下面的<b>牛仔裤</b>上！
         </div>
         <button class="btn-primary" id="btn-start">开始接蛋</button>
-        <div class="hint" id="ui-hint">点击按钮 / 空格键开始（支持PC、iPad、手机）</div>
+        <div class="hint" id="ui-hint">点击按钮 / 空格键开始</div>
       </div>
 
-      <div id="gameover-panel" style="display:none; width:100%; display:none;">
+      <div id="gameover-panel" style="display:none; width:100%;">
         <div class="stamp" id="fail-stamp">【裤子：谢谢款待】</div>
         <div class="fail-card">
           <div class="rank-tag" id="fail-rank"></div>
@@ -370,12 +345,12 @@
           <div class="fail-desc" id="fail-desc"></div>
           <div class="hint" id="fail-score-line" style="margin-top:4px;"></div>
         </div>
-        <div>
+        <div class="btn-row">
           <button class="btn-primary" id="btn-restart">换条裤子再来！</button>
+          <button class="btn-secondary" id="btn-share">保存战绩图</button>
         </div>
       </div>
     </div>
-    <div class="device-pill" id="device-pill">检测设备中...</div>
   </div>
 
   <script>
@@ -384,6 +359,7 @@
       const ctx = canvas.getContext('2d', { alpha: false });
       const wrap = document.getElementById('game-wrap');
 
+      const scoreBox = document.getElementById('score-box');
       const scoreDisplay = document.getElementById('score-display');
       const rateDisplay = document.getElementById('rate-display');
       const bestDisplay = document.getElementById('best-display');
@@ -405,24 +381,28 @@
       const lblResScore = document.getElementById('lbl-res-score');
       const lblResEggs = document.getElementById('lbl-res-eggs');
       const btnRestart = document.getElementById('btn-restart');
+      const btnShare = document.getElementById('btn-share');
       const failScoreLine = document.getElementById('fail-score-line');
-      const devicePill = document.getElementById('device-pill');
 
-      // --- i18n (Chinese & English) ---
+      // --- Pure Auto System Language (Chinese vs Default English) ---
       const I18N = {
         zh: {
           title: '滑蛋！',
-          subtitle: '老板会不停从上面扔温泉蛋下来！<br/>用<b>筷子</b>稳住它们：1颗蛋每秒+1分，2颗每秒+2分，以此类推！<br/>千万别让蛋滑到下面的<b>牛仔裤</b>上！',
+          subtitle: '老板会不停从上面扔温泉蛋下来！<br/>单指轻轻滑动用<b>筷子</b>稳住它们，<b>太猛会把蛋抽飞</b>！<br/>千万别让任何一颗滑到下面的<b>牛仔裤</b>上！',
           startBtn: '开始接蛋',
-          restartBtn: '换条裤子再来！(Space)',
-          hint: '点击按钮 / 空格键开始（支持PC、iPad、手机）',
+          restartBtn: '换条裤子再来！',
+          shareBtn: '保存战绩图',
+          hint: '点击按钮 / 空格键开始',
           best: '最高记录',
           pants: '已毁牛仔裤',
           waiting: '等待接蛋...',
           catchIt: '快用筷子接住！',
-          rateFmt: (n) => `${n}颗在碗 · +${n}分/秒`,
+          rateFmt: (n, pts) => `${n}颗在碗 · +${pts}分/秒`,
           jeansLabel: '刚洗好的浅色牛仔裤（千万别弄脏！）',
-          chefQuotes: ['老板：加蛋！', '再来一颗！', '老板大气！', '接稳了嗷！', '手别抖！', '又来一颗！'],
+          chefNormal: ['老板：加蛋！', '再来一颗！', '接稳了嗷！', '手别抖！'],
+          chefGiant: '巨型双黄蛋警告！',
+          chefGold: '黄金超滑蛋(+3/s)！',
+          tooHard: '太猛啦!!',
           failStamps: ['【裤子：谢谢款待】', '【丝滑入裆】', '【白裤子终结者】', '【干洗费 +¥50】'],
           splatText: '啪叽!!',
           resScoreLbl: '本局总分',
@@ -432,28 +412,25 @@
           failDesc: (p) => `温泉蛋精准空降牛仔裤！老板已为你记账干洗费 ¥${p * 50}，下次一定稳住！`,
           scoreLine: (best) => `历史最高分：${best} 分`,
           ranks: ['称号：裤子比碗装得多', '称号：这蛋有自己的想法', '称号：牛顿看了都摇头', '称号：筷子焊在手上了', '称号：米其林叠蛋大师'],
-          langBtn: 'EN',
-          gfxHigh: '高清引擎',
-          gfxLow: '流畅引擎',
-          devNames: {
-            pc_high: '💻 高配电脑', pc_low: '💻 普通电脑',
-            pad_high: '📲 高配平板/iPad', pad_low: '📲 普通老平板',
-            phone_high: '📱 高配手机', phone_low: '📱 普通老手机'
-          }
+          posterTitle: '滑蛋！SLIPPERY EGG'
         },
         en: {
           title: 'SLIPPERY EGG!',
-          subtitle: 'The chef keeps dropping slippery eggs from above!<br/>Balance them with <b>chopsticks</b>: 1 egg = +1 pt/s, 2 eggs = +2 pts/s!<br/>Don\'t let ANY egg ruin your <b>jeans</b> below!',
+          subtitle: 'The chef keeps dropping slippery eggs from above!<br/>Gently steer with <b>chopsticks</b> — <b>swipe too fast and it flies</b>!<br/>Don\'t let ANY egg ruin your <b>jeans</b> below!',
           startBtn: 'DROP EGGS',
-          restartBtn: 'NEW JEANS! (Space)',
-          hint: 'Tap or press Space • Works on Web, iPad & Mobile',
+          restartBtn: 'NEW JEANS!',
+          shareBtn: 'Save Poster',
+          hint: 'Tap or press Space to play',
           best: 'BEST',
           pants: 'RUINED JEANS',
           waiting: 'Ready...',
           catchIt: 'Catch it!',
-          rateFmt: (n) => `${n} on bowl · +${n}/sec`,
+          rateFmt: (n, pts) => `${n} on bowl · +${pts}/sec`,
           jeansLabel: 'Fresh Light-Blue Jeans (DO NOT STAIN!)',
-          chefQuotes: ['Chef: +1 Egg!', 'Another one!', 'Catch it!', 'Don\'t shake!', 'More eggs!', 'Incoming!'],
+          chefNormal: ['Chef: +1 Egg!', 'Another one!', 'Catch it!', 'Don\'t shake!'],
+          chefGiant: 'GIANT DOUBLE YOLK!',
+          chefGold: 'GOLDEN OIL EGG (+3/s)!',
+          tooHard: 'TOO HARD!!',
           failStamps: ['JEANS RUINED!', 'SILKY DISASTER!', 'LAUNDRY +$15', 'EGGED!'],
           splatText: 'SPLAT!!',
           resScoreLbl: 'TOTAL SCORE',
@@ -463,14 +440,7 @@
           failDesc: (p) => `Bullseye on your fresh jeans! Total laundry bill: $${p * 15}. Shake it off and try again!`,
           scoreLine: (best) => `All-Time Best: ${best} pts`,
           ranks: ['Rank: Jeans Ate More', 'Rank: Egg Has Free Will', 'Rank: Newton Is Crying', 'Rank: Chopstick Ninja', 'Rank: Michelin Egg Master'],
-          langBtn: '中文',
-          gfxHigh: 'HD Engine',
-          gfxLow: 'Lite Engine',
-          devNames: {
-            pc_high: '💻 High-Spec PC', pc_low: '💻 Standard PC',
-            pad_high: '📲 Pro Tablet/iPad', pad_low: '📲 Classic Tablet',
-            phone_high: '📱 Pro Phone', phone_low: '📱 Classic Phone'
-          }
+          posterTitle: 'SLIPPERY EGG!'
         }
       };
 
@@ -478,49 +448,29 @@
       const lang = sysLang.startsWith('zh') ? 'zh' : 'en';
       function t(key) { return I18N[lang][key]; }
 
-      function updateDeviceBadge() {
-        const key = `${deviceInfo.form}_${deviceInfo.tier}`;
-        const devLabel = t('devNames')[key] || key;
-        const engLabel = qualityMode === 'high' ? t('gfxHigh') : t('gfxLow');
-        devicePill.textContent = `${devLabel} · ${engLabel}`;
-      }
-
       function applyLanguage() {
         document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
         uiTitle.textContent = t('title');
         uiSubtitle.innerHTML = t('subtitle');
         btnStart.textContent = t('startBtn');
         btnRestart.textContent = t('restartBtn');
+        btnShare.textContent = t('shareBtn');
         uiHint.textContent = t('hint');
         lblBest.textContent = t('best');
         lblPants.textContent = t('pants');
         lblResScore.textContent = t('resScoreLbl');
         lblResEggs.textContent = t('resEggsLbl');
-        updateDeviceBadge();
         if (state === 'start') rateDisplay.textContent = t('waiting');
       }
 
-      // --- Smart Device & Performance Tier Auto-Detection (PC / iPad / Phone × High / Low) ---
+      // --- Silent Auto Device & Performance Tier Detection ---
       let qualityMode = 'high';
-      let autoQuality = true;
       let fpsSamples = [];
       let lowFpsStreak = 0;
 
-      function detectDeviceProfile() {
+      function detectInitialTier() {
         const ua = navigator.userAgent || '';
         const hasTouch = (navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window;
-        const minSide = Math.min(window.screen.width || W, window.screen.height || H);
-
-        // 1. Form factor: iPad/Tablet vs Smartphone vs Desktop PC
-        let form = 'pc';
-        const isIPadOS = navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1;
-        if (/iPad|Tablet|PlayBook|Silk/i.test(ua) || isIPadOS || (hasTouch && minSide >= 600)) {
-          form = 'pad';
-        } else if (/Mobi|Android|iPhone|iPod/i.test(ua) || (hasTouch && minSide < 600)) {
-          form = 'phone';
-        }
-
-        // 2. Hardware tier: High-spec vs Older/Low-spec
         const cores = navigator.hardwareConcurrency || 4;
         const mem = navigator.deviceMemory || 4;
         const pixelRatio = window.devicePixelRatio || 1;
@@ -532,77 +482,108 @@
             const dbg = gl.getExtension('WEBGL_debug_renderer_info');
             if (dbg) {
               const renderer = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '');
-              if (/Mali-4|Mali-T|Adreno \(TM\) [34]|PowerVR SGX|SwiftShader|llvmpipe/i.test(renderer)) {
-                lowGpu = true;
-              }
+              if (/Mali-4|Mali-T|Adreno \(TM\) [34]|PowerVR SGX|SwiftShader|llvmpipe/i.test(renderer)) lowGpu = true;
             }
           }
         } catch (_) {}
-
-        const isLowSpec = lowGpu || cores <= 2 || mem <= 2 || (form !== 'pc' && pixelRatio < 1.5 && cores <= 4);
-        return { form, tier: isLowSpec ? 'low' : 'high' };
+        const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(ua) || hasTouch;
+        return (lowGpu || cores <= 2 || mem <= 2 || (isMobile && pixelRatio < 1.5 && cores <= 4)) ? 'low' : 'high';
       }
 
-      const deviceInfo = detectDeviceProfile();
-      qualityMode = deviceInfo.tier;
-
-      function setQuality(mode, manual = false) {
+      function setQuality(mode) {
         qualityMode = mode;
-        if (manual) autoQuality = false;
-        else if (mode === 'low') deviceInfo.tier = 'low';
         document.body.classList.toggle('gfx-high', qualityMode === 'high');
         document.body.classList.toggle('gfx-low', qualityMode !== 'high');
-        updateDeviceBadge();
         resize();
       }
+      qualityMode = detectInitialTier();
       document.body.classList.toggle('gfx-high', qualityMode === 'high');
       document.body.classList.toggle('gfx-low', qualityMode !== 'high');
 
-      // --- Web Audio API SFX ---
+      // --- Upgraded Foley-Style Web Audio SFX ---
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       let audioCtx = null;
+      let noiseBuffer = null;
       function ensureAudio() {
-        if (!audioCtx) audioCtx = new AudioCtx();
+        if (!audioCtx) {
+          audioCtx = new AudioCtx();
+          const len = audioCtx.sampleRate * 0.5;
+          noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+          const data = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        }
         if (audioCtx.state === 'suspended') audioCtx.resume();
       }
-      function playDing() {
+      function playChime(pitchMult = 1) {
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        // Soft marimba-like harmonic chime
+        [523.25 * pitchMult, 1046.5 * pitchMult].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(idx === 0 ? 0.11 : 0.04, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + (idx === 0 ? 0.24 : 0.12));
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.25);
+        });
+      }
+      function playJellyPlop(intensity = 1) {
         ensureAudio();
         const now = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(880, now);
-        osc.frequency.exponentialRampToValueAtTime(1320, now + 0.08);
-        gain.gain.setValueAtTime(0.13, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.frequency.setValueAtTime(160 + intensity * 50, now);
+        osc.frequency.exponentialRampToValueAtTime(280 + intensity * 60, now + 0.045);
+        osc.frequency.exponentialRampToValueAtTime(110, now + 0.12);
+        gain.gain.setValueAtTime(Math.min(0.18, 0.06 + intensity * 0.04), now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
         osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(now); osc.stop(now + 0.2);
+        osc.start(now); osc.stop(now + 0.14);
       }
-      function playBoing(intensity = 1) {
+      function playWoodClack(intensity = 1) {
         ensureAudio();
         const now = audioCtx.currentTime;
+        const src = audioCtx.createBufferSource();
+        src.buffer = noiseBuffer;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1150, now);
+        filter.Q.setValueAtTime(4.5, now);
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(Math.min(0.22, 0.08 + intensity * 0.06), now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+        src.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+        src.start(now); src.stop(now + 0.06);
+      }
+      function playJuicySplat() {
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        // Wet filtered noise burst
+        const src = audioCtx.createBufferSource();
+        src.buffer = noiseBuffer;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1800, now);
+        filter.frequency.exponentialRampToValueAtTime(220, now + 0.28);
+        const nGain = audioCtx.createGain();
+        nGain.gain.setValueAtTime(0.32, now);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        src.connect(filter); filter.connect(nGain); nGain.connect(audioCtx.destination);
+        src.start(now); src.stop(now + 0.32);
+
+        // Comedic low thud + descending slide
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(200 + intensity * 70, now);
-        osc.frequency.exponentialRampToValueAtTime(100, now + 0.1);
-        gain.gain.setValueAtTime(Math.min(0.18, 0.06 + intensity * 0.05), now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(now); osc.stop(now + 0.11);
-      }
-      function playSplat() {
-        ensureAudio();
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(300, now);
-        osc.frequency.exponentialRampToValueAtTime(65, now + 0.38);
-        gain.gain.setValueAtTime(0.2, now);
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(52, now + 0.38);
+        gain.gain.setValueAtTime(0.24, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
         osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(now); osc.stop(now + 0.42);
+        osc.start(now); osc.stop(now + 0.44);
       }
 
       // --- Responsive Dimensions & Offscreen Oak Wood Texture Cache ---
@@ -615,21 +596,18 @@
         oakCanvas.height = Math.max(1, Math.floor(H));
         const g = oakCtx;
 
-        // Top restaurant ambiance wall (warm dim izakaya backdrop)
         const wallGrad = g.createLinearGradient(0, 0, 0, H * 0.25);
         wallGrad.addColorStop(0, '#3a2416');
         wallGrad.addColorStop(1, '#583924');
         g.fillStyle = wallGrad;
         g.fillRect(0, 0, W, H * 0.25);
 
-        // Under-counter shadow
         const underGrad = g.createLinearGradient(0, H * 0.75, 0, H);
         underGrad.addColorStop(0, '#2a1c12');
         underGrad.addColorStop(1, '#160e09');
         g.fillStyle = underGrad;
         g.fillRect(0, H * 0.75, W, H * 0.25);
 
-        // Japanese Warm Honey Oak Countertop (H * 0.25 to H * 0.75)
         const topY = H * 0.245;
         const botY = H * 0.75;
         const tableH = botY - topY;
@@ -641,7 +619,6 @@
         g.fillStyle = oakBase;
         g.fillRect(0, topY, W, tableH);
 
-        // Oak plank seams (3 horizontal natural wood planks)
         const plankYs = [topY + tableH * 0.34, topY + tableH * 0.68];
         for (const py of plankYs) {
           g.fillStyle = 'rgba(115, 72, 32, 0.22)';
@@ -650,7 +627,6 @@
           g.fillRect(0, py + 1.5, W, 1);
         }
 
-        // Organic wavy Oak wood grain lines & cathedral rings
         g.save();
         g.beginPath();
         g.rect(0, topY, W, tableH);
@@ -671,14 +647,12 @@
           }
           g.stroke();
         }
-        // Fine oak medullary ray flecks (subtle signature oak texture)
         g.fillStyle = 'rgba(120, 74, 30, 0.09)';
         for (let i = 0; i < 120; i++) {
           const fx = ((i * 73) % 100) / 100 * W;
           const fy = topY + ((i * 41) % 100) / 100 * tableH;
           g.fillRect(fx, fy, 8 + (i % 12), 1);
         }
-        // Warm overhead spotlight glow on the oak counter
         const spot = g.createRadialGradient(W * 0.5, topY + tableH * 0.42, 20, W * 0.5, topY + tableH * 0.45, W * 0.65);
         spot.addColorStop(0, 'rgba(255, 248, 230, 0.22)');
         spot.addColorStop(0.6, 'rgba(255, 240, 210, 0.04)');
@@ -687,7 +661,6 @@
         g.fillRect(0, topY, W, tableH);
         g.restore();
 
-        // Back trim & Front beveled oak edge
         g.fillStyle = '#a87842';
         g.fillRect(0, topY - 2, W, 4);
         const edgeGrad = g.createLinearGradient(0, botY - 2, 0, botY + 14);
@@ -723,14 +696,27 @@
       let scoreFloat = 0;
       let maxEggsHeld = 0;
       let prevActiveEggs = 0;
+      let spawnedCount = 0;
       let screenShake = 0;
+      let hitstopTimer = 0;
+      let lastStamp = '';
       let eggs = [];
       let stains = [];
       let splatParticles = [];
       let steamParticles = [];
       let popups = [];
-      let nextDropTimer = 0;
-      let chefDish = { x: W * 0.5, y: 110, tilt: 0, text: '' };
+
+      // Chef telegraph state (0.65s aim warning before dropping!)
+      let chefState = {
+        phase: 'wait', // 'wait' | 'aim'
+        timer: 0.4,
+        x: W * 0.5,
+        targetX: W * 0.5,
+        y: 112,
+        tilt: 0,
+        text: '',
+        nextType: 'normal' // 'normal' | 'giant' | 'gold'
+      };
 
       function getSteakCircle() {
         const domeR = Math.min(W * 0.42, 200);
@@ -750,29 +736,52 @@
         x: W * 0.5, y: H * 0.46,
         prevX: W * 0.5, prevY: H * 0.46,
         vx: 0, vy: 0,
-        r: 22
+        warnFlash: 0
       };
 
-      function spawnEgg() {
+      function prepareNextEgg() {
         const sc = getSteakCircle();
-        const dropX = sc.cx + (Math.random() - 0.5) * (sc.bowlRx * 1.15);
-        chefDish.x = dropX;
-        chefDish.tilt = 0.65;
-        const quotes = t('chefQuotes');
-        chefDish.text = quotes[Math.floor(Math.random() * quotes.length)];
+        spawnedCount++;
+        let type = 'normal';
+        if (spawnedCount >= 4 && spawnedCount % 5 === 0) {
+          type = Math.random() < 0.55 ? 'giant' : 'gold';
+        }
+        chefState.nextType = type;
+        chefState.targetX = sc.cx + (Math.random() - 0.5) * (sc.bowlRx * 1.15);
+        chefState.phase = 'aim';
+        chefState.timer = 0.65; // 0.65s telegraph!
+        if (type === 'giant') chefState.text = t('chefGiant');
+        else if (type === 'gold') chefState.text = t('chefGold');
+        else {
+          const q = t('chefNormal');
+          chefState.text = q[Math.floor(Math.random() * q.length)];
+        }
+      }
 
+      function dropPreparedEgg() {
+        const baseR = Math.max(18, Math.min(22, W * 0.043));
+        const type = chefState.nextType;
+        const r = type === 'giant' ? baseR * 1.32 : baseR;
+        const mass = type === 'giant' ? 2.1 : 1.0;
+        const ptsPerSec = type === 'gold' ? 3 : (type === 'giant' ? 2 : 1);
+
+        chefState.tilt = 0.72;
         eggs.push({
-          x: dropX, y: 125,
-          vx: (Math.random() - 0.5) * 45,
-          vy: 40,
-          r: Math.max(18, Math.min(23, W * 0.044)),
+          x: chefState.x,
+          y: 126,
+          vx: (Math.random() - 0.5) * 40,
+          vy: 45,
+          r,
+          mass,
+          type,
+          ptsPerSec,
           yolkOffX: 0, yolkVx: 0,
           rot: 0,
           onSteakFrames: 0,
           squashX: 1, squashY: 1,
-          slipTimer: 0.9 + Math.random() * 1.1
+          slipTimer: (type === 'gold' ? 0.55 : 0.95) + Math.random() * 0.9
         });
-        playBoing(0.8);
+        playJellyPlop(type === 'giant' ? 1.4 : 0.8);
       }
 
       function getRankTitle(sc) {
@@ -791,14 +800,17 @@
         scoreFloat = 0;
         maxEggsHeld = 0;
         prevActiveEggs = 0;
+        spawnedCount = 0;
         screenShake = 0;
+        hitstopTimer = 0;
         eggs = [];
         stains = [];
         splatParticles = [];
         popups = [];
-        nextDropTimer = 0.25;
-        chefDish.tilt = 0;
-        chefDish.text = '';
+        chefState.phase = 'wait';
+        chefState.timer = 0.2;
+        chefState.tilt = 0;
+        chefState.text = '';
         scoreDisplay.textContent = '0';
         rateDisplay.textContent = t('waiting');
         overlay.classList.add('hidden');
@@ -807,22 +819,23 @@
       function triggerGameOver(egg) {
         if (state === 'gameover') return;
         state = 'gameover';
-        screenShake = 24;
-        playSplat();
+        hitstopTimer = 0.045; // Crisp 45ms Hitstop freeze for comedy punch!
+        screenShake = 26;
+        playJuicySplat();
 
         const sx = Math.max(W * 0.16, Math.min(W * 0.84, egg.x));
         const sy = Math.max(getPantsY() + 26, Math.min(H - 35, egg.y));
 
-        const blobCount = qualityMode === 'high' ? 16 : 8;
+        const blobCount = qualityMode === 'high' ? 18 : 8;
         const blobs = [];
         for (let i = 0; i < blobCount; i++) {
           const ang = (Math.PI * 2 * i) / blobCount + (Math.random() - 0.5) * 0.4;
-          const dist = 16 + Math.random() * 60;
+          const dist = 16 + Math.random() * 64;
           blobs.push({
             ox: Math.cos(ang) * dist,
             oy: Math.sin(ang) * dist * 0.65,
             r: 6 + Math.random() * 14,
-            isYolk: Math.random() < 0.45
+            isYolk: Math.random() < 0.48
           });
         }
         const drips = [];
@@ -831,27 +844,27 @@
             ox: (Math.random() - 0.5) * 75,
             oy: (Math.random() - 0.3) * 20,
             len: 0,
-            maxLen: 30 + Math.random() * 55,
+            maxLen: 32 + Math.random() * 58,
             w: 4 + Math.random() * 6,
             isYolk: Math.random() < 0.55
           });
         }
-        stains.push({ x: sx, y: sy, r: 34, blobs, drips });
+        stains.push({ x: sx, y: sy, r: egg.type === 'giant' ? 44 : 34, blobs, drips });
 
-        const pCount = qualityMode === 'high' ? 30 : 12;
+        const pCount = qualityMode === 'high' ? 32 : 12;
         for (let i = 0; i < pCount; i++) {
           const ang = Math.random() * Math.PI * 2;
-          const spd = 120 + Math.random() * 340;
+          const spd = 130 + Math.random() * 350;
           splatParticles.push({
             x: sx, y: sy,
             vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd - 120,
+            vy: Math.sin(ang) * spd - 130,
             r: 4 + Math.random() * 9,
             color: Math.random() < 0.55 ? '#ff9f1c' : '#fffdf0',
             life: 0.9 + Math.random() * 0.5
           });
         }
-        popups.push({ x: sx, y: sy - 20, text: t('splatText'), color: '#ff4d4f', life: 1.0 });
+        popups.push({ x: sx, y: sy - 20, text: t('splatText'), color: '#ff3b30', life: 1.0 });
 
         ruinedPants += 1;
         localStorage.setItem('slippery_egg_pants', String(ruinedPants));
@@ -865,13 +878,13 @@
         }
 
         const stamps = t('failStamps');
-        const stamp = stamps[Math.floor(Math.random() * stamps.length)];
+        lastStamp = stamps[Math.floor(Math.random() * stamps.length)];
         setTimeout(() => {
           startPanel.style.display = 'none';
           gameoverPanel.style.display = 'flex';
           gameoverPanel.style.flexDirection = 'column';
           gameoverPanel.style.alignItems = 'center';
-          failStamp.textContent = stamp;
+          failStamp.textContent = lastStamp;
           failRank.textContent = getRankTitle(score);
           resScore.innerHTML = `${score}${isNewBest ? `<span class="new-best-badge">${t('newBest')}</span>` : ''}`;
           resEggs.textContent = `${maxEggsHeld}${t('eggUnit')}`;
@@ -881,10 +894,58 @@
         }, 560);
       }
 
-      // --- Input (PC Mouse + Strict Single-Finger Relative Drag on iPad/Phone) ---
+      // --- Shareable Result Poster Generator ---
+      function exportPoster() {
+        const pCanvas = document.createElement('canvas');
+        pCanvas.width = canvas.width;
+        pCanvas.height = canvas.height;
+        const pCtx = pCanvas.getContext('2d');
+        pCtx.drawImage(canvas, 0, 0);
+        pCtx.scale(dpr, dpr);
+
+        // Top dark gradient banner
+        const grad = pCtx.createLinearGradient(0, 0, 0, 170);
+        grad.addColorStop(0, 'rgba(18, 10, 5, 0.88)');
+        grad.addColorStop(1, 'rgba(18, 10, 5, 0)');
+        pCtx.fillStyle = grad;
+        pCtx.fillRect(0, 0, W, 170);
+
+        pCtx.textAlign = 'center';
+        pCtx.fillStyle = '#ffd670';
+        pCtx.font = '900 30px -apple-system, sans-serif';
+        pCtx.fillText(t('posterTitle'), W * 0.5, 48);
+
+        pCtx.fillStyle = '#ffffff';
+        pCtx.font = '800 22px -apple-system, sans-serif';
+        pCtx.fillText(`${t('resScoreLbl')}: ${score}  |  ${t('resEggsLbl')}: ${maxEggsHeld}${t('eggUnit')}`, W * 0.5, 86);
+
+        pCtx.fillStyle = '#ff3b30';
+        pCtx.font = '900 24px -apple-system, sans-serif';
+        pCtx.fillText(`${lastStamp}  ${getRankTitle(score)}`, W * 0.5, 122);
+
+        pCanvas.toBlob(async (blob) => {
+          if (!blob) return;
+          const file = new File([blob], 'slippery-egg-result.png', { type: 'image/png' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({ files: [file], title: t('posterTitle') });
+              return;
+            } catch (_) {}
+          }
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'slippery-egg-result.png';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 2000);
+        }, 'image/png');
+      }
+
+      // --- Input (PC Mouse + 1.4x Sensitivity Single-Finger Relative Drag on iPad/Phone) ---
       let activeTouchId = null;
       let touchAnchorX = 0, touchAnchorY = 0;
       let stickAnchorX = 0, stickAnchorY = 0;
+      const TOUCH_SENSITIVITY = 1.42;
 
       function setStickPos(x, y) {
         stick.x = Math.max(16, Math.min(W - 16, x));
@@ -898,8 +959,6 @@
 
       canvas.addEventListener('touchstart', (e) => {
         e.preventDefault();
-        // Strict single-finger relative drag: NO teleporting on touch!
-        // Put your finger comfortably anywhere (e.g. lower screen) to steer chopsticks with zero obstruction.
         if (activeTouchId === null && e.changedTouches.length > 0) {
           const touch = e.changedTouches[0];
           const rect = canvas.getBoundingClientRect();
@@ -920,8 +979,8 @@
         for (let i = 0; i < e.changedTouches.length; i++) {
           const touch = e.changedTouches[i];
           if (touch.identifier === activeTouchId) {
-            const dx = (touch.clientX - rect.left) - touchAnchorX;
-            const dy = (touch.clientY - rect.top) - touchAnchorY;
+            const dx = ((touch.clientX - rect.left) - touchAnchorX) * TOUCH_SENSITIVITY;
+            const dy = ((touch.clientY - rect.top) - touchAnchorY) * TOUCH_SENSITIVITY;
             setStickPos(stickAnchorX + dx, stickAnchorY + dy);
             break;
           }
@@ -942,45 +1001,56 @@
 
       btnStart.addEventListener('click', resetGame);
       btnRestart.addEventListener('click', resetGame);
+      btnShare.addEventListener('click', exportPoster);
       window.addEventListener('keydown', (e) => {
         if (e.code === 'Space') {
           e.preventDefault();
-          if (state === 'start' || (state === 'gameover' && !overlay.classList.contains('hidden'))) {
-            resetGame();
-          }
+          if (state === 'start' || (state === 'gameover' && !overlay.classList.contains('hidden'))) resetGame();
         }
       });
 
       applyLanguage();
 
+      // Helper: closest point on line segment AB to point P
+      function closestPointOnSegment(px, py, ax, ay, bx, by) {
+        const abx = bx - ax, aby = by - ay;
+        const lenSq = abx * abx + aby * aby;
+        if (lenSq < 0.0001) return { x: ax, y: ay };
+        const tProj = Math.max(0, Math.min(1, ((px - ax) * abx + (py - ay) * aby) / lenSq));
+        return { x: ax + tProj * abx, y: ay + tProj * aby };
+      }
+
       // --- Update Loop ---
       let lastTime = performance.now();
       function update(dt) {
-        // Auto-quality FPS monitor: smoothly downgrade on older phones if FPS < 44
-        if (autoQuality && qualityMode === 'high' && dt > 0) {
-          const fps = 1 / dt;
-          fpsSamples.push(fps);
+        // Silent auto FPS downgrade on older phones
+        if (qualityMode === 'high' && dt > 0) {
+          fpsSamples.push(1 / dt);
           if (fpsSamples.length > 45) {
             const avg = fpsSamples.reduce((a, b) => a + b, 0) / fpsSamples.length;
             fpsSamples = [];
             if (avg < 44) {
               lowFpsStreak++;
-              if (lowFpsStreak >= 2) setQuality('low', false);
-            } else {
-              lowFpsStreak = 0;
-            }
+              if (lowFpsStreak >= 2) setQuality('low');
+            } else lowFpsStreak = 0;
           }
         }
 
+        if (hitstopTimer > 0) {
+          hitstopTimer -= dt;
+          return;
+        }
+
         if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 45);
-        chefDish.tilt *= Math.exp(-4 * dt);
+        if (stick.warnFlash > 0) stick.warnFlash = Math.max(0, stick.warnFlash - dt * 3);
+        chefState.tilt *= Math.exp(-4 * dt);
 
         stick.vx = (stick.x - stick.prevX) / Math.max(dt, 0.001);
         stick.vy = (stick.y - stick.prevY) / Math.max(dt, 0.001);
         stick.prevX = stick.x;
         stick.prevY = stick.y;
 
-        // Rising hot steam wisps from the juicy hamburg steak
+        // Rising hot steam
         const steamRate = qualityMode === 'high' ? 0.24 : 0.08;
         if (Math.random() < steamRate) {
           const sc = getSteakCircle();
@@ -1026,16 +1096,27 @@
 
         if (state !== 'playing') return;
 
-        nextDropTimer -= dt;
-        if (nextDropTimer <= 0) {
-          spawnEgg();
-          nextDropTimer = Math.max(2.1, 3.2 - eggs.length * 0.12);
+        // Chef telegraph & drop state machine
+        chefState.timer -= dt;
+        if (chefState.phase === 'wait') {
+          if (chefState.timer <= 0) prepareNextEgg();
+        } else if (chefState.phase === 'aim') {
+          chefState.x += (chefState.targetX - chefState.x) * Math.min(1, dt * 10);
+          if (chefState.timer <= 0) {
+            dropPreparedEgg();
+            chefState.phase = 'wait';
+            chefState.timer = Math.max(1.85, 2.75 - eggs.length * 0.1);
+          }
         }
 
         const sc = getSteakCircle();
         const pantsY = getPantsY();
         const subSteps = 4;
         const subDt = dt / subSteps;
+
+        // Chopstick physical line segment (from tip to mid-shaft)
+        const segAx = stick.x - 10, segAy = stick.y;
+        const segBx = stick.x + 115, segBy = stick.y - 34;
 
         for (let step = 0; step < subSteps; step++) {
           for (const e of eggs) {
@@ -1050,8 +1131,9 @@
             // Random oil micro-slip
             e.slipTimer -= subDt;
             if (e.slipTimer <= 0 && e.onSteakFrames > 0) {
-              e.slipTimer = 1.0 + Math.random() * 1.2;
-              e.vx += (Math.random() < 0.5 ? -1 : 1) * (35 + Math.random() * 45);
+              e.slipTimer = (e.type === 'gold' ? 0.55 : 1.0) + Math.random() * 1.1;
+              const kick = e.type === 'gold' ? 68 : 42;
+              e.vx += (Math.random() < 0.5 ? -1 : 1) * (kick + Math.random() * 40);
             }
 
             e.x += e.vx * subDt;
@@ -1073,13 +1155,13 @@
 
               const vn = e.vx * nx + e.vy * ny;
               if (vn < 0) {
-                e.vx -= 1.22 * vn * nx;
-                e.vy -= 1.22 * vn * ny;
-                e.vx *= 0.996;
+                e.vx -= 1.2 * vn * nx;
+                e.vy -= 1.2 * vn * ny;
+                e.vx *= e.type === 'gold' ? 0.999 : 0.995;
                 if (Math.abs(vn) > 120) {
                   e.squashX = 1.24;
                   e.squashY = 0.78;
-                  playBoing(0.5);
+                  playJellyPlop(0.6);
                 }
               }
               e.onSteakFrames++;
@@ -1087,30 +1169,41 @@
               e.onSteakFrames = Math.max(0, e.onSteakFrames - 1);
             }
 
-            // 2. Chopsticks Collision
-            const dxC = e.x - stick.x;
-            const dyC = e.y - stick.y;
+            // 2. Real Line-Segment Chopsticks Collision + Hard-Whack Penalty!
+            const cp = closestPointOnSegment(e.x, e.y, segAx, segAy, segBx, segBy);
+            const dxC = e.x - cp.x;
+            const dyC = e.y - cp.y;
             const distC = Math.hypot(dxC, dyC);
-            const minC = e.r + stick.r;
+            const minC = e.r + 9;
             if (distC < minC && distC > 0.001) {
               const nx = dxC / distC;
               const ny = dyC / distC;
-              e.x = stick.x + nx * minC;
-              e.y = stick.y + ny * minC;
+              e.x = cp.x + nx * minC;
+              e.y = cp.y + ny * minC;
 
-              const relVx = e.vx - stick.vx * 0.48;
-              const relVy = e.vy - stick.vy * 0.48;
+              const stickSpeed = Math.hypot(stick.vx, stick.vy);
+              const relVx = e.vx - stick.vx * 0.45;
+              const relVy = e.vy - stick.vy * 0.45;
               const vn = relVx * nx + relVy * ny;
               if (vn < 0) {
-                const stickSpeed = Math.hypot(stick.vx, stick.vy);
-                const bounce = stickSpeed > 750 ? 1.45 : 1.15;
-                e.vx -= bounce * vn * nx;
-                e.vy -= bounce * vn * ny;
-                e.vx = Math.max(-520, Math.min(520, e.vx));
-                e.vy = Math.max(-480, Math.min(520, e.vy));
-                e.squashX = 1.2;
-                e.squashY = 0.82;
-                if (step === 0) playBoing(Math.min(1.8, stickSpeed / 400));
+                const tooHard = stickSpeed > 760;
+                const bounce = tooHard ? 1.85 : 1.12;
+                e.vx -= (bounce * vn * nx) / Math.sqrt(e.mass);
+                e.vy -= (bounce * vn * ny) / Math.sqrt(e.mass);
+                if (tooHard) {
+                  e.vy -= 160;
+                  stick.warnFlash = 1.0;
+                  if (step === 0) {
+                    playWoodClack(1.8);
+                    popups.push({ x: e.x, y: e.y - 24, text: t('tooHard'), color: '#ff3b30', life: 0.75 });
+                  }
+                } else if (step === 0) {
+                  playWoodClack(Math.min(1.0, stickSpeed / 420));
+                }
+                e.vx = Math.max(-560, Math.min(560, e.vx));
+                e.vy = Math.max(-520, Math.min(540, e.vy));
+                e.squashX = 1.22;
+                e.squashY = 0.8;
               }
             }
 
@@ -1118,7 +1211,7 @@
             if (e.x > W - e.r) { e.x = W - e.r; e.vx = -Math.abs(e.vx) * 0.6; }
           }
 
-          // 3. Egg-to-Egg Collisions
+          // 3. Egg-to-Egg Collisions (Mass-weighted so giant eggs shove normal ones!)
           for (let i = 0; i < eggs.length; i++) {
             for (let j = i + 1; j < eggs.length; j++) {
               const a = eggs[i], b = eggs[j];
@@ -1129,17 +1222,20 @@
               if (dist < minD && dist > 0.001) {
                 const nx = dx / dist;
                 const ny = dy / dist;
-                const overlap = (minD - dist) * 0.5;
-                a.x -= nx * overlap; a.y -= ny * overlap;
-                b.x += nx * overlap; b.y += ny * overlap;
+                const totalMass = a.mass + b.mass;
+                const overlap = minD - dist;
+                a.x -= nx * overlap * (b.mass / totalMass);
+                a.y -= ny * overlap * (b.mass / totalMass);
+                b.x += nx * overlap * (a.mass / totalMass);
+                b.y += ny * overlap * (a.mass / totalMass);
 
                 const rvx = b.vx - a.vx;
                 const rvy = b.vy - a.vy;
                 const vn = rvx * nx + rvy * ny;
                 if (vn < 0) {
-                  const imp = -0.62 * vn;
-                  a.vx -= imp * nx; a.vy -= imp * ny;
-                  b.vx += imp * nx; b.vy += imp * ny;
+                  const imp = -1.25 * vn / totalMass;
+                  a.vx -= imp * b.mass * nx; a.vy -= imp * b.mass * ny;
+                  b.vx += imp * a.mass * nx; b.vy += imp * a.mass * ny;
                 }
                 if (a.onSteakFrames > 0 && b.y < a.y) b.onSteakFrames = Math.max(b.onSteakFrames, 6);
                 else if (b.onSteakFrames > 0 && a.y < b.y) a.onSteakFrames = Math.max(a.onSteakFrames, 6);
@@ -1148,27 +1244,28 @@
           }
         }
 
-        // Scoring: 1 egg on bowl = 1 pt/sec, 2 eggs = 2 pts/sec, n eggs = n pts/sec!
+        // Scoring: 1 normal egg = 1pt/s, giant = 2pt/s, gold = 3pt/s
         let activeEggs = 0;
+        let ptsRate = 0;
         for (const e of eggs) {
           if (e.onSteakFrames > 0 && Math.abs(e.x - sc.cx) < sc.bowlRx * 1.15 && e.y < sc.bowlY + 25) {
             activeEggs++;
+            ptsRate += e.ptsPerSec;
           }
         }
         if (activeEggs > maxEggsHeld) maxEggsHeld = activeEggs;
 
         if (activeEggs > 0) {
           const prevInt = Math.floor(scoreFloat);
-          scoreFloat += activeEggs * dt;
+          scoreFloat += ptsRate * dt;
           score = Math.floor(scoreFloat);
           scoreDisplay.textContent = String(score);
-          rateDisplay.textContent = t('rateFmt')(activeEggs);
+          rateDisplay.textContent = t('rateFmt')(activeEggs, ptsRate);
 
-          if (activeEggs > prevActiveEggs) {
-            playDing();
-            popups.push({ x: sc.cx, y: sc.topY - 40, text: `+${activeEggs}/s!`, color: '#ffd166', life: 0.8 });
-          } else if (score > prevInt) {
-            playDing();
+          if (score > prevInt) {
+            playChime(1 + Math.min(0.4, activeEggs * 0.07));
+            scoreBox.classList.add('pop');
+            setTimeout(() => scoreBox.classList.remove('pop'), 120);
           }
         } else {
           rateDisplay.textContent = t('catchIt');
@@ -1185,7 +1282,6 @@
 
       // --- Render ---
       function drawBackground() {
-        // Draw pre-rendered high-craft Oak wood countertop (60fps even on older phones!)
         ctx.drawImage(oakCanvas, 0, 0, W, H);
       }
 
@@ -1218,7 +1314,6 @@
         ctx.fill();
         ctx.stroke();
 
-        // Stitching
         ctx.strokeStyle = 'rgba(255, 222, 155, 0.55)';
         ctx.setLineDash([6, 5]);
         ctx.lineWidth = 2;
@@ -1229,11 +1324,10 @@
         ctx.setLineDash([]);
 
         ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
-        ctx.font = 'bold 12px sans-serif';
+        ctx.font = 'bold 12px -apple-system, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(t('jeansLabel'), W * 0.5, H - 14);
 
-        // Exaggerated scattered egg stains
         for (const st of stains) {
           ctx.save();
           ctx.translate(st.x, st.y);
@@ -1270,9 +1364,25 @@
       }
 
       function drawChefDish() {
+        const wobble = chefState.phase === 'aim' ? Math.sin(performance.now() * 0.025) * 0.14 : 0;
+
+        // Telegraph dashed drop line when aiming
+        if (state === 'playing' && chefState.phase === 'aim') {
+          ctx.save();
+          ctx.strokeStyle = chefState.nextType === 'gold' ? 'rgba(255, 215, 0, 0.65)' : 'rgba(255, 240, 200, 0.45)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 6]);
+          ctx.beginPath();
+          ctx.moveTo(chefState.x, chefState.y + 24);
+          ctx.lineTo(chefState.x, getSteakCircle().topY - 12);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+
         ctx.save();
-        ctx.translate(chefDish.x, chefDish.y);
-        ctx.rotate(chefDish.tilt);
+        ctx.translate(chefState.x, chefState.y);
+        ctx.rotate(chefState.tilt + wobble);
         ctx.fillStyle = '#274878';
         ctx.beginPath();
         ctx.arc(0, 0, 32, 0, Math.PI, false);
@@ -1283,18 +1393,17 @@
         ctx.stroke();
         ctx.restore();
 
-        if (chefDish.text && state === 'playing') {
-          ctx.fillStyle = '#ffe8c2';
-          ctx.font = 'bold 14px sans-serif';
+        if (chefState.text && state === 'playing') {
+          ctx.fillStyle = chefState.nextType === 'gold' ? '#ffd700' : (chefState.nextType === 'giant' ? '#ff9f9f' : '#ffe8c2');
+          ctx.font = 'bold 14px -apple-system, sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(chefDish.text, chefDish.x, chefDish.y - 16);
+          ctx.fillText(chefState.text, chefState.x, chefState.y - 16);
         }
       }
 
       function drawBowlAndSteak() {
         const sc = getSteakCircle();
 
-        // Japanese Ceramic Bowl with subtle warm shading
         if (qualityMode === 'high') {
           const bGrad = ctx.createLinearGradient(sc.cx - sc.bowlRx, sc.bowlY, sc.cx + sc.bowlRx, sc.bowlY + 85);
           bGrad.addColorStop(0, '#ffffff');
@@ -1312,19 +1421,16 @@
         ctx.lineWidth = 2.5;
         ctx.stroke();
 
-        // Delicate indigo-blue Japanese bowl rim accent
         ctx.strokeStyle = '#2b4c7e';
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.ellipse(sc.cx, sc.bowlY + 10, sc.bowlRx * 1.06, 22, 0, 0.08 * Math.PI, 0.92 * Math.PI);
         ctx.stroke();
 
-        // Fluffy glistening Japanese white rice mound
         ctx.fillStyle = '#fffdf8';
         ctx.beginPath();
         ctx.ellipse(sc.cx, sc.bowlY + 8, sc.bowlRx * 1.02, 22, 0, 0, Math.PI * 2);
         ctx.fill();
-        // Individual fluffy rice grain texture around the rim
         ctx.fillStyle = '#f2ede0';
         for (let i = -8; i <= 8; i++) {
           const rx = sc.cx + i * (sc.bowlRx * 0.11);
@@ -1334,7 +1440,6 @@
           ctx.fill();
         }
 
-        // Juicy Seared Hamburg Steak (clipped to exact physics dome)
         ctx.save();
         ctx.beginPath();
         ctx.ellipse(sc.cx, sc.bowlY + 4, sc.bowlRx, 58, 0, Math.PI, 0, false);
@@ -1355,7 +1460,6 @@
         ctx.arc(sc.cx, sc.cy, sc.r, 0, Math.PI * 2);
         ctx.fill();
 
-        // Caramelized charred grill marks curving across the beef
         ctx.strokeStyle = 'rgba(35, 10, 2, 0.42)';
         ctx.lineWidth = 7;
         ctx.lineCap = 'round';
@@ -1367,7 +1471,6 @@
           ctx.stroke();
         }
 
-        // Rich glossy teriyaki / demi-glace sauce sheen
         ctx.fillStyle = 'rgba(255, 232, 185, 0.34)';
         ctx.beginPath();
         ctx.ellipse(sc.cx - 26, sc.topY + 15, 42, 10, -0.16, 0, Math.PI * 2);
@@ -1378,7 +1481,6 @@
         ctx.fill();
         ctx.restore();
 
-        // Soft wispy hot steam rising above the seared beef!
         for (const sp of steamParticles) {
           const tNorm = sp.life / sp.maxLife;
           const alpha = Math.sin(tNorm * Math.PI) * (qualityMode === 'high' ? 0.28 : 0.16);
@@ -1395,25 +1497,24 @@
         ctx.rotate(e.rot * 0.28);
         ctx.scale(e.squashX, e.squashY);
 
-        // Soft contact shadow underneath the egg
-        if (qualityMode === 'high') {
-          ctx.fillStyle = 'rgba(35, 14, 2, 0.24)';
+        // Golden aura for Golden Oil Egg
+        if (e.type === 'gold') {
+          ctx.fillStyle = 'rgba(255, 215, 0, 0.28)';
           ctx.beginPath();
-          ctx.ellipse(0, e.r * 0.78, e.r * 0.96, e.r * 0.32, 0, 0, Math.PI * 2);
+          ctx.arc(0, 0, e.r * 1.4, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // Outer translucent silky egg-white halo (authentic onsen egg!)
-        ctx.fillStyle = 'rgba(255, 252, 242, 0.72)';
+        // Translucent silky egg white halo
+        ctx.fillStyle = e.type === 'gold' ? 'rgba(255, 248, 200, 0.85)' : 'rgba(255, 252, 242, 0.72)';
         ctx.beginPath();
         ctx.ellipse(0, 2, e.r * 1.24, e.r * 0.92, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Inner plump pearl-white egg white body
         if (qualityMode === 'high') {
           const wGrad = ctx.createRadialGradient(-4, -5, 3, 0, 2, e.r * 1.15);
           wGrad.addColorStop(0, '#ffffff');
-          wGrad.addColorStop(0.7, 'rgba(255, 250, 238, 0.96)');
+          wGrad.addColorStop(0.7, e.type === 'gold' ? 'rgba(255, 245, 195, 0.96)' : 'rgba(255, 250, 238, 0.96)');
           wGrad.addColorStop(1, 'rgba(235, 224, 200, 0.85)');
           ctx.fillStyle = wGrad;
         } else {
@@ -1423,37 +1524,32 @@
         ctx.ellipse(0, 1, e.r * 1.08, e.r * 0.82, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Subtle yolk membrane warm glow
         const yx = Math.max(-8, Math.min(8, e.yolkOffX));
-        ctx.fillStyle = 'rgba(255, 180, 40, 0.25)';
-        ctx.beginPath();
-        ctx.arc(yx, 0, e.r * 0.68, 0, Math.PI * 2);
-        ctx.fill();
+        const drawSingleYolk = (ox, oy, yr) => {
+          ctx.fillStyle = 'rgba(255, 180, 40, 0.25)';
+          ctx.beginPath(); ctx.arc(ox, oy, yr * 1.2, 0, Math.PI * 2); ctx.fill();
+          if (qualityMode === 'high') {
+            const yGrad = ctx.createRadialGradient(ox - 3, oy - 3, 1.5, ox, oy + 1, yr);
+            yGrad.addColorStop(0, '#fff08a');
+            yGrad.addColorStop(0.35, '#ffb703');
+            yGrad.addColorStop(0.78, '#f77f00');
+            yGrad.addColorStop(1, '#d65100');
+            ctx.fillStyle = yGrad;
+          } else {
+            ctx.fillStyle = '#ff9f1c';
+          }
+          ctx.beginPath(); ctx.arc(ox, oy, yr, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+          ctx.beginPath(); ctx.ellipse(ox - yr * 0.35, oy - yr * 0.35, yr * 0.36, yr * 0.18, -0.5, 0, Math.PI * 2); ctx.fill();
+        };
 
-        // Rich golden-amber Japanese runny yolk
-        if (qualityMode === 'high') {
-          const yGrad = ctx.createRadialGradient(yx - 4, -4, 1.5, yx, 1, e.r * 0.6);
-          yGrad.addColorStop(0, '#fff08a');
-          yGrad.addColorStop(0.35, '#ffb703');
-          yGrad.addColorStop(0.78, '#f77f00');
-          yGrad.addColorStop(1, '#d65100');
-          ctx.fillStyle = yGrad;
+        if (e.type === 'giant') {
+          // Double yolk!
+          drawSingleYolk(yx - e.r * 0.28, -1, e.r * 0.36);
+          drawSingleYolk(yx + e.r * 0.28, 2, e.r * 0.36);
         } else {
-          ctx.fillStyle = '#ff9f1c';
+          drawSingleYolk(yx, 0, e.r * 0.56);
         }
-        ctx.beginPath();
-        ctx.arc(yx, 0, e.r * 0.56, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Wet glossy curved window-light highlight on yolk & white
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
-        ctx.beginPath();
-        ctx.ellipse(yx - 4.5, -4.5, 4.8, 2.4, -0.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
-        ctx.beginPath();
-        ctx.arc(yx + 4, 4.5, 1.8, 0, Math.PI * 2);
-        ctx.fill();
         ctx.restore();
       }
 
@@ -1461,14 +1557,8 @@
         ctx.save();
         ctx.translate(stick.x, stick.y);
 
-        // Tactile contact glow ring
-        ctx.fillStyle = qualityMode === 'high' ? 'rgba(255, 224, 130, 0.24)' : 'rgba(255, 209, 102, 0.2)';
-        ctx.beginPath();
-        ctx.arc(0, 0, stick.r, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Lacquered dark ebony Japanese chopsticks
-        ctx.strokeStyle = qualityMode === 'high' ? '#1f120b' : '#2b1b12';
+        const isWarn = stick.warnFlash > 0.1;
+        ctx.strokeStyle = isWarn ? '#ff3b30' : (qualityMode === 'high' ? '#1f120b' : '#2b1b12');
         ctx.lineCap = 'round';
         ctx.lineWidth = 6.5;
         ctx.beginPath();
@@ -1478,7 +1568,6 @@
         ctx.moveTo(-10, 6); ctx.lineTo(155, -28);
         ctx.stroke();
 
-        // Specular lacquer highlight + brushed gold accent band (High-spec only)
         if (qualityMode === 'high') {
           ctx.strokeStyle = 'rgba(255, 235, 205, 0.26)';
           ctx.lineWidth = 1.5;
@@ -1495,7 +1584,7 @@
           ctx.stroke();
         }
 
-        ctx.fillStyle = '#ffd670';
+        ctx.fillStyle = isWarn ? '#ff3b30' : '#ffd670';
         ctx.beginPath();
         ctx.arc(-10, -6, 3.2, 0, Math.PI * 2);
         ctx.arc(-10, 6, 3.2, 0, Math.PI * 2);
@@ -1507,7 +1596,7 @@
         for (const p of popups) {
           ctx.save();
           ctx.globalAlpha = Math.min(1, p.life * 2);
-          ctx.font = '900 22px sans-serif';
+          ctx.font = '900 22px -apple-system, sans-serif';
           ctx.textAlign = 'center';
           ctx.fillStyle = '#3d1c00';
           ctx.fillText(p.text, p.x + 2, p.y + 2);
