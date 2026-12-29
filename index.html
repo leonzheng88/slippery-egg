@@ -297,6 +297,34 @@
       color: rgba(255, 236, 208, 0.72);
       font-weight: 500;
     }
+    .brand-link {
+      position: absolute;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      left: calc(14px + env(safe-area-inset-left, 0px));
+      z-index: 30;
+      text-decoration: none;
+      color: rgba(255, 245, 230, 0.9);
+      background: rgba(24, 16, 10, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      transition: transform 0.14s ease, background 0.15s ease;
+    }
+    body.gfx-high .brand-link {
+      background: rgba(28, 18, 12, 0.48);
+      backdrop-filter: blur(14px) saturate(160%);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    .brand-link:hover {
+      background: rgba(45, 28, 16, 0.78);
+    }
+    .brand-link:active {
+      transform: scale(0.95);
+    }
   </style>
 </head>
 <body>
@@ -329,7 +357,7 @@
       </div>
 
       <div id="gameover-panel" style="display:none; width:100%;">
-        <div class="stamp" id="fail-stamp">【裤子：谢谢款待】</div>
+        <div class="stamp" id="fail-stamp">啊呀！</div>
         <div class="fail-card">
           <div class="rank-tag" id="fail-rank"></div>
           <div class="stats-grid">
@@ -351,6 +379,7 @@
         </div>
       </div>
     </div>
+    <a class="brand-link" href="https://hematime.org" target="_blank" rel="noopener noreferrer">heMa TIme</a>
   </div>
 
   <script>
@@ -403,7 +432,7 @@
           chefGiant: '巨型双黄蛋警告！',
           chefGold: '黄金超滑蛋(+3/s)！',
           tooHard: '太猛啦!!',
-          failStamps: ['【裤子：谢谢款待】', '【丝滑入裆】', '【白裤子终结者】', '【干洗费 +¥50】'],
+          failStamps: ['啊呀！'],
           splatText: '啪叽!!',
           resScoreLbl: '本局总分',
           resEggsLbl: '最高同时叠蛋',
@@ -431,7 +460,7 @@
           chefGiant: 'GIANT DOUBLE YOLK!',
           chefGold: 'GOLDEN OIL EGG (+3/s)!',
           tooHard: 'TOO HARD!!',
-          failStamps: ['JEANS RUINED!', 'SILKY DISASTER!', 'LAUNDRY +$15', 'EGGED!'],
+          failStamps: ['Oops!'],
           splatText: 'SPLAT!!',
           resScoreLbl: 'TOTAL SCORE',
           resEggsLbl: 'MAX EGGS HELD',
