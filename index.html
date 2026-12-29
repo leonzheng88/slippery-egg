@@ -625,79 +625,82 @@
         oakCanvas.height = Math.max(1, Math.floor(H));
         const g = oakCtx;
 
-        const wallGrad = g.createLinearGradient(0, 0, 0, H * 0.25);
-        wallGrad.addColorStop(0, '#3a2416');
-        wallGrad.addColorStop(1, '#583924');
-        g.fillStyle = wallGrad;
-        g.fillRect(0, 0, W, H * 0.25);
-
-        const underGrad = g.createLinearGradient(0, H * 0.75, 0, H);
-        underGrad.addColorStop(0, '#2a1c12');
-        underGrad.addColorStop(1, '#160e09');
-        g.fillStyle = underGrad;
-        g.fillRect(0, H * 0.75, W, H * 0.25);
-
-        const topY = H * 0.245;
+        const topY = H * 0.25;
         const botY = H * 0.75;
         const tableH = botY - topY;
-        const oakBase = g.createLinearGradient(0, topY, 0, botY);
-        oakBase.addColorStop(0, '#dfc092');
-        oakBase.addColorStop(0.35, '#e7cca1');
-        oakBase.addColorStop(0.75, '#d6b07c');
-        oakBase.addColorStop(1, '#c39760');
+
+        // 1. Bright Sunlit Low-Poly Geometric Cream Wall (matches reference!)
+        g.fillStyle = '#f8efe0';
+        g.fillRect(0, 0, W, topY + 4);
+        const wallTris = [
+          [[0, 0], [W * 0.32, 0], [W * 0.18, topY], '#fcf6eb'],
+          [[0, 0], [W * 0.18, topY], [0, topY], '#f5ead6'],
+          [[W * 0.32, 0], [W * 0.68, 0], [W * 0.48, topY], '#f2e4cc'],
+          [[W * 0.32, 0], [W * 0.48, topY], [W * 0.18, topY], '#faf2e4'],
+          [[W * 0.68, 0], [W, 0], [W * 0.82, topY], '#e8d7bc'],
+          [[W * 0.68, 0], [W * 0.82, topY], [W * 0.48, topY], '#f4e7d2'],
+          [[W, 0], [W, topY], [W * 0.82, topY], '#f7ecda']
+        ];
+        for (const [p1, p2, p3, col] of wallTris) {
+          g.fillStyle = col;
+          g.beginPath();
+          g.moveTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.lineTo(p3[0], p3[1]);
+          g.closePath();
+          g.fill();
+        }
+
+        // Under-counter warm sunlit shadow
+        const underGrad = g.createLinearGradient(0, botY, 0, H);
+        underGrad.addColorStop(0, '#c8a67c');
+        underGrad.addColorStop(0.25, '#a8865e');
+        underGrad.addColorStop(1, '#7d6042');
+        g.fillStyle = underGrad;
+        g.fillRect(0, botY, W, H - botY);
+
+        // 2. Bright Sunlit Natural Blonde Oak Countertop
+        const oakBase = g.createLinearGradient(0, topY, W, botY);
+        oakBase.addColorStop(0, '#f1d9b3');
+        oakBase.addColorStop(0.45, '#e6c594');
+        oakBase.addColorStop(1, '#d4ab74');
         g.fillStyle = oakBase;
         g.fillRect(0, topY, W, tableH);
 
-        const plankYs = [topY + tableH * 0.34, topY + tableH * 0.68];
-        for (const py of plankYs) {
-          g.fillStyle = 'rgba(115, 72, 32, 0.22)';
-          g.fillRect(0, py, W, 1.5);
-          g.fillStyle = 'rgba(255, 244, 220, 0.25)';
-          g.fillRect(0, py + 1.5, W, 1);
-        }
-
+        // Subtle blonde oak wood grain
         g.save();
         g.beginPath();
         g.rect(0, topY, W, tableH);
         g.clip();
-        for (let i = 0; i < 42; i++) {
-          const baseY = topY + (i / 42) * tableH;
-          const alpha = 0.05 + (i % 4) * 0.025;
-          g.strokeStyle = i % 3 === 0 ? `rgba(130, 82, 38, ${alpha})` : `rgba(165, 112, 58, ${alpha})`;
-          g.lineWidth = 1 + (i % 3) * 0.7;
+        for (let i = 0; i < 36; i++) {
+          const baseY = topY + (i / 36) * tableH;
+          g.strokeStyle = i % 2 === 0 ? 'rgba(175, 126, 68, 0.11)' : 'rgba(255, 246, 228, 0.16)';
+          g.lineWidth = 1.2 + (i % 3) * 0.6;
           g.beginPath();
-          const freq = 0.008 + (i % 5) * 0.002;
-          const amp = 3 + (i % 4) * 2.5;
-          const phase = i * 1.7;
-          for (let x = 0; x <= W; x += 14) {
-            const y = baseY + Math.sin(x * freq + phase) * amp + Math.cos(x * freq * 0.4 - phase) * 2;
-            if (x === 0) g.moveTo(x, y);
-            else g.lineTo(x, y);
+          const freq = 0.007 + (i % 4) * 0.002;
+          const amp = 2.5 + (i % 3) * 2;
+          for (let x = 0; x <= W; x += 16) {
+            const y = baseY + Math.sin(x * freq + i) * amp;
+            if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
           }
           g.stroke();
         }
-        g.fillStyle = 'rgba(120, 74, 30, 0.09)';
-        for (let i = 0; i < 120; i++) {
-          const fx = ((i * 73) % 100) / 100 * W;
-          const fy = topY + ((i * 41) % 100) / 100 * tableH;
-          g.fillRect(fx, fy, 8 + (i % 12), 1);
-        }
-        const spot = g.createRadialGradient(W * 0.5, topY + tableH * 0.42, 20, W * 0.5, topY + tableH * 0.45, W * 0.65);
-        spot.addColorStop(0, 'rgba(255, 248, 230, 0.22)');
-        spot.addColorStop(0.6, 'rgba(255, 240, 210, 0.04)');
-        spot.addColorStop(1, 'rgba(60, 30, 10, 0.18)');
-        g.fillStyle = spot;
+        // Soft sunlit highlight from upper-left
+        const sun = g.createRadialGradient(W * 0.25, topY + 20, 10, W * 0.35, topY + tableH * 0.4, W * 0.85);
+        sun.addColorStop(0, 'rgba(255, 252, 242, 0.32)');
+        sun.addColorStop(0.6, 'rgba(255, 248, 232, 0.05)');
+        sun.addColorStop(1, 'rgba(140, 95, 45, 0.14)');
+        g.fillStyle = sun;
         g.fillRect(0, topY, W, tableH);
         g.restore();
 
-        g.fillStyle = '#a87842';
-        g.fillRect(0, topY - 2, W, 4);
-        const edgeGrad = g.createLinearGradient(0, botY - 2, 0, botY + 14);
-        edgeGrad.addColorStop(0, '#c89b62');
-        edgeGrad.addColorStop(0.3, '#a4723b');
-        edgeGrad.addColorStop(1, '#6b451e');
+        // Clean sunlit counter edge
+        g.fillStyle = '#e8cca0';
+        g.fillRect(0, topY - 1, W, 3);
+        const edgeGrad = g.createLinearGradient(0, botY - 2, 0, botY + 12);
+        edgeGrad.addColorStop(0, '#dcb986');
+        edgeGrad.addColorStop(0.4, '#c29862');
+        edgeGrad.addColorStop(1, '#9e7544');
         g.fillStyle = edgeGrad;
-        g.fillRect(0, botY - 2, W, 15);
+        g.fillRect(0, botY - 2, W, 13);
       }
 
       function resize() {
@@ -1409,8 +1412,8 @@
         ctx.restore();
 
         if (chefState.text && state === 'playing') {
-          ctx.fillStyle = chefState.nextType === 'gold' ? '#ffd700' : (chefState.nextType === 'giant' ? '#ff9f9f' : '#ffe8c2');
-          ctx.font = 'bold 14px -apple-system, sans-serif';
+          ctx.fillStyle = chefState.nextType === 'gold' ? '#d48806' : (chefState.nextType === 'giant' ? '#d9363e' : '#6e4b2a');
+          ctx.font = '800 14px -apple-system, sans-serif';
           ctx.textAlign = 'center';
           ctx.fillText(chefState.text, chefState.x, chefState.y - 16);
         }
@@ -1418,88 +1421,137 @@
 
       function drawBowlAndSteak() {
         const sc = getSteakCircle();
+        const rx = sc.bowlRx * 1.12;
+        const by = sc.bowlY + 6;
 
-        if (qualityMode === 'high') {
-          const bGrad = ctx.createLinearGradient(sc.cx - sc.bowlRx, sc.bowlY, sc.cx + sc.bowlRx, sc.bowlY + 85);
-          bGrad.addColorStop(0, '#ffffff');
-          bGrad.addColorStop(0.5, '#f4f1ea');
-          bGrad.addColorStop(1, '#d8d2c7');
-          ctx.fillStyle = bGrad;
-        } else {
-          ctx.fillStyle = '#f6f4ef';
+        // 1. Low-Poly Faceted Matte Cream Ceramic Bowl (matching reference!)
+        const segs = 7;
+        const topPts = [], midPts = [], botPts = [];
+        for (let i = 0; i <= segs; i++) {
+          const a = Math.PI - (Math.PI * i) / segs; // left to right
+          topPts.push({ x: sc.cx + Math.cos(a) * rx, y: by + Math.sin(a) * 18 });
+          midPts.push({ x: sc.cx + Math.cos(a) * (rx * 0.84), y: by + 46 + Math.sin(a) * 16 });
+          botPts.push({ x: sc.cx + Math.cos(a) * (rx * 0.44), y: by + 84 + Math.sin(a) * 8 });
         }
+        const upperColors = ['#fffdf9', '#faf3e8', '#f2e8da', '#e9dccb', '#dfd0bc', '#d4c3ad', '#c8b59d'];
+        const lowerColors = ['#f5ece0', '#ede2d2', '#e4d6c4', '#dac9b4', '#cebba4', '#c2ae95', '#b6a187'];
+
+        // Foot ring
+        ctx.fillStyle = '#d5c6b3';
         ctx.beginPath();
-        ctx.arc(sc.cx, sc.bowlY + 12, sc.bowlRx * 1.08, 0, Math.PI, false);
+        ctx.moveTo(botPts[0].x, botPts[0].y);
+        for (let i = 1; i <= segs; i++) ctx.lineTo(botPts[i].x, botPts[i].y);
+        ctx.lineTo(botPts[segs].x * 0.96 + sc.cx * 0.04, botPts[segs].y + 11);
+        ctx.lineTo(botPts[0].x * 0.96 + sc.cx * 0.04, botPts[0].y + 11);
         ctx.closePath();
         ctx.fill();
-        ctx.strokeStyle = '#c8c0b4';
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
 
-        ctx.strokeStyle = '#2b4c7e';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.ellipse(sc.cx, sc.bowlY + 10, sc.bowlRx * 1.06, 22, 0, 0.08 * Math.PI, 0.92 * Math.PI);
-        ctx.stroke();
-
-        ctx.fillStyle = '#fffdf8';
-        ctx.beginPath();
-        ctx.ellipse(sc.cx, sc.bowlY + 8, sc.bowlRx * 1.02, 22, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#f2ede0';
-        for (let i = -8; i <= 8; i++) {
-          const rx = sc.cx + i * (sc.bowlRx * 0.11);
-          const ry = sc.bowlY + 12 + Math.cos(i * 0.7) * 5;
+        // Faceted body panels
+        for (let i = 0; i < segs; i++) {
+          ctx.fillStyle = upperColors[i];
           ctx.beginPath();
-          ctx.ellipse(rx, ry, 5.5, 3, (i % 3 - 1) * 0.4, 0, Math.PI * 2);
+          ctx.moveTo(topPts[i].x, topPts[i].y);
+          ctx.lineTo(topPts[i + 1].x, topPts[i + 1].y);
+          ctx.lineTo(midPts[i + 1].x, midPts[i + 1].y);
+          ctx.lineTo(midPts[i].x, midPts[i].y);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = lowerColors[i];
+          ctx.beginPath();
+          ctx.moveTo(midPts[i].x, midPts[i].y);
+          ctx.lineTo(midPts[i + 1].x, midPts[i + 1].y);
+          ctx.lineTo(botPts[i + 1].x, botPts[i + 1].y);
+          ctx.lineTo(botPts[i].x, botPts[i].y);
+          ctx.closePath();
           ctx.fill();
         }
 
-        ctx.save();
+        // Inner bowl rim & fluffy white rice bed
+        ctx.fillStyle = '#f2e8da';
         ctx.beginPath();
-        ctx.ellipse(sc.cx, sc.bowlY + 4, sc.bowlRx, 58, 0, Math.PI, 0, false);
-        ctx.ellipse(sc.cx, sc.bowlY + 4, sc.bowlRx, 18, 0, 0, Math.PI, false);
-        ctx.clip();
-
-        if (qualityMode === 'high') {
-          const grad = ctx.createRadialGradient(sc.cx - 24, sc.topY + 12, 8, sc.cx, sc.bowlY + 6, sc.bowlRx * 1.15);
-          grad.addColorStop(0, '#b85322');
-          grad.addColorStop(0.45, '#7c3010');
-          grad.addColorStop(0.82, '#4d1b06');
-          grad.addColorStop(1, '#2e0e02');
-          ctx.fillStyle = grad;
-        } else {
-          ctx.fillStyle = '#7c3010';
-        }
+        ctx.ellipse(sc.cx, by, rx, 24, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        ctx.arc(sc.cx, sc.cy, sc.r, 0, Math.PI * 2);
+        ctx.ellipse(sc.cx, by + 2, rx * 0.91, 19, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.strokeStyle = 'rgba(35, 10, 2, 0.42)';
-        ctx.lineWidth = 7;
-        ctx.lineCap = 'round';
-        for (let gIdx = -2; gIdx <= 2; gIdx++) {
+        // Fluffy low-poly rice tufts peeking around
+        ctx.fillStyle = '#f3f1ec';
+        for (let i = -7; i <= 7; i++) {
+          const rrx = sc.cx + i * (rx * 0.11);
+          const rry = by + 7 + Math.cos(i * 0.8) * 5;
           ctx.beginPath();
-          const gx = sc.cx + gIdx * 28;
-          ctx.moveTo(gx - 12, sc.topY + 2);
-          ctx.quadraticCurveTo(gx + 4, sc.topY + 24, gx + 16, sc.bowlY + 14);
+          ctx.ellipse(rrx, rry, 7, 4, (i % 3 - 1) * 0.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 2. Sliced Medium-Rare Wagyu Beef Steak arranged in a neat fan (matching reference!)
+        const slices = 6;
+        for (let i = 0; i < slices; i++) {
+          const tNorm = (i / (slices - 1)) - 0.5; // -0.5 to 0.5
+          const sx = sc.cx + tNorm * (sc.bowlRx * 1.38);
+          const sy = sc.topY + 28 + Math.abs(tNorm) * 26;
+          const rot = -0.32 + tNorm * 0.22;
+
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(rot);
+
+          // Seared golden-brown outer crust (top & right side)
+          ctx.fillStyle = '#9e683b';
+          ctx.beginPath();
+          ctx.roundRect(-16, -22, 32, 44, 5);
+          ctx.fill();
+
+          // Darker caramelized bottom/side edge
+          ctx.fillStyle = '#754621';
+          ctx.beginPath();
+          ctx.roundRect(-16, 10, 32, 12, [0, 0, 5, 5]);
+          ctx.fill();
+
+          // Juicy rosy-pink medium-rare beef interior
+          ctx.fillStyle = qualityMode === 'high' ? '#f2b8ad' : '#eba69a';
+          ctx.beginPath();
+          ctx.roundRect(-12, -16, 24, 30, 4);
+          ctx.fill();
+
+          // Subtle marbling highlight
+          ctx.fillStyle = 'rgba(255, 240, 235, 0.45)';
+          ctx.beginPath();
+          ctx.ellipse(-2, -4, 7, 4, 0.3, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Glossy amber sauce glaze drizzle
+          ctx.strokeStyle = 'rgba(185, 102, 28, 0.65)';
+          ctx.lineWidth = 3.5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-10, -18);
+          ctx.quadraticCurveTo(2, -4, 8, 14);
+          ctx.stroke();
+
+          ctx.restore();
+        }
+
+        // Fresh chopped green scallion rings sprinkled on center slices
+        const scallions = [
+          [-14, 16], [-4, 12], [6, 18], [16, 11], [-2, 22], [10, 8]
+        ];
+        for (const [ox, oy] of scallions) {
+          ctx.strokeStyle = '#5c9438';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.ellipse(sc.cx + ox, sc.topY + oy, 4.2, 2.8, ox * 0.1, 0, Math.PI * 2);
           ctx.stroke();
         }
 
-        ctx.fillStyle = 'rgba(255, 232, 185, 0.34)';
-        ctx.beginPath();
-        ctx.ellipse(sc.cx - 26, sc.topY + 15, 42, 10, -0.16, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = 'rgba(255, 250, 235, 0.48)';
-        ctx.beginPath();
-        ctx.ellipse(sc.cx - 34, sc.topY + 12, 16, 4.5, -0.18, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
+        // Soft wispy hot steam rising above the beef
         for (const sp of steamParticles) {
           const tNorm = sp.life / sp.maxLife;
-          const alpha = Math.sin(tNorm * Math.PI) * (qualityMode === 'high' ? 0.28 : 0.16);
-          ctx.fillStyle = `rgba(255, 252, 245, ${alpha})`;
+          const alpha = Math.sin(tNorm * Math.PI) * (qualityMode === 'high' ? 0.32 : 0.16);
+          ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
           ctx.beginPath();
           ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
           ctx.fill();
@@ -1512,59 +1564,80 @@
         ctx.rotate(e.rot * 0.28);
         ctx.scale(e.squashX, e.squashY);
 
-        // Golden aura for Golden Oil Egg
+        const rx = e.r * 1.04;
+        const ry = e.r * 1.18;
+
         if (e.type === 'gold') {
           ctx.fillStyle = 'rgba(255, 215, 0, 0.28)';
           ctx.beginPath();
-          ctx.arc(0, 0, e.r * 1.4, 0, Math.PI * 2);
+          ctx.ellipse(0, 0, rx * 1.35, ry * 1.25, 0, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // Translucent silky egg white halo
-        ctx.fillStyle = e.type === 'gold' ? 'rgba(255, 248, 200, 0.85)' : 'rgba(255, 252, 242, 0.72)';
-        ctx.beginPath();
-        ctx.ellipse(0, 2, e.r * 1.24, e.r * 0.92, 0, 0, Math.PI * 2);
-        ctx.fill();
+        // Low-Poly Faceted Translucent Onsen Egg Silhouette (matching reference!)
+        const polyPts = [
+          [0, -ry],
+          [rx * 0.68, -ry * 0.72],
+          [rx, -ry * 0.05],
+          [rx * 0.76, ry * 0.72],
+          [0, ry],
+          [-rx * 0.76, ry * 0.72],
+          [-rx, -ry * 0.05],
+          [-rx * 0.68, -ry * 0.72]
+        ];
 
-        if (qualityMode === 'high') {
-          const wGrad = ctx.createRadialGradient(-4, -5, 3, 0, 2, e.r * 1.15);
-          wGrad.addColorStop(0, '#ffffff');
-          wGrad.addColorStop(0.7, e.type === 'gold' ? 'rgba(255, 245, 195, 0.96)' : 'rgba(255, 250, 238, 0.96)');
-          wGrad.addColorStop(1, 'rgba(235, 224, 200, 0.85)');
-          ctx.fillStyle = wGrad;
-        } else {
-          ctx.fillStyle = '#fffdf7';
-        }
+        ctx.save();
         ctx.beginPath();
-        ctx.ellipse(0, 1, e.r * 1.08, e.r * 0.82, 0, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(polyPts[0][0], polyPts[0][1]);
+        for (let i = 1; i < polyPts.length; i++) ctx.lineTo(polyPts[i][0], polyPts[i][1]);
+        ctx.closePath();
+        ctx.clip();
 
-        const yx = Math.max(-8, Math.min(8, e.yolkOffX));
-        const drawSingleYolk = (ox, oy, yr) => {
-          ctx.fillStyle = 'rgba(255, 180, 40, 0.25)';
-          ctx.beginPath(); ctx.arc(ox, oy, yr * 1.2, 0, Math.PI * 2); ctx.fill();
-          if (qualityMode === 'high') {
-            const yGrad = ctx.createRadialGradient(ox - 3, oy - 3, 1.5, ox, oy + 1, yr);
-            yGrad.addColorStop(0, '#fff08a');
-            yGrad.addColorStop(0.35, '#ffb703');
-            yGrad.addColorStop(0.78, '#f77f00');
-            yGrad.addColorStop(1, '#d65100');
-            ctx.fillStyle = yGrad;
-          } else {
-            ctx.fillStyle = '#ff9f1c';
-          }
-          ctx.beginPath(); ctx.arc(ox, oy, yr, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
-          ctx.beginPath(); ctx.ellipse(ox - yr * 0.35, oy - yr * 0.35, yr * 0.36, yr * 0.18, -0.5, 0, Math.PI * 2); ctx.fill();
+        // Base pearl-white translucent egg body
+        const baseGrad = ctx.createRadialGradient(-rx * 0.3, -ry * 0.35, 2, 0, 0, ry * 1.2);
+        baseGrad.addColorStop(0, '#ffffff');
+        baseGrad.addColorStop(0.65, e.type === 'gold' ? '#fff6cf' : '#f7f3ed');
+        baseGrad.addColorStop(1, '#e0d6ca');
+        ctx.fillStyle = baseGrad;
+        ctx.fillRect(-rx * 1.2, -ry * 1.2, rx * 2.4, ry * 2.4);
+
+        // Soft warm translucent yolk glowing from INSIDE the lower-center!
+        const yx = Math.max(-7, Math.min(7, e.yolkOffX));
+        const drawGlowYolk = (ox, oy, yr) => {
+          const yGrad = ctx.createRadialGradient(ox, oy, 2, ox, oy, yr * 1.45);
+          yGrad.addColorStop(0, 'rgba(255, 168, 38, 0.92)');
+          yGrad.addColorStop(0.5, 'rgba(255, 148, 32, 0.58)');
+          yGrad.addColorStop(1, 'rgba(255, 180, 90, 0)');
+          ctx.fillStyle = yGrad;
+          ctx.beginPath();
+          ctx.arc(ox, oy, yr * 1.45, 0, Math.PI * 2);
+          ctx.fill();
         };
-
         if (e.type === 'giant') {
-          // Double yolk!
-          drawSingleYolk(yx - e.r * 0.28, -1, e.r * 0.36);
-          drawSingleYolk(yx + e.r * 0.28, 2, e.r * 0.36);
+          drawGlowYolk(yx - rx * 0.28, ry * 0.2, e.r * 0.52);
+          drawGlowYolk(yx + rx * 0.28, ry * 0.25, e.r * 0.52);
         } else {
-          drawSingleYolk(yx, 0, e.r * 0.56);
+          drawGlowYolk(yx, ry * 0.24, e.r * 0.68);
         }
+
+        // Crisp Low-Poly Specular Light Facets on the upper egg shell (signature look!)
+        if (qualityMode === 'high') {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+          ctx.beginPath();
+          ctx.moveTo(0, -ry); ctx.lineTo(-rx * 0.68, -ry * 0.72); ctx.lineTo(-rx * 0.15, -ry * 0.2);
+          ctx.closePath(); ctx.fill();
+
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
+          ctx.beginPath();
+          ctx.moveTo(0, -ry); ctx.lineTo(rx * 0.68, -ry * 0.72); ctx.lineTo(-rx * 0.15, -ry * 0.2);
+          ctx.closePath(); ctx.fill();
+
+          ctx.fillStyle = 'rgba(210, 198, 184, 0.25)';
+          ctx.beginPath();
+          ctx.moveTo(rx, -ry * 0.05); ctx.lineTo(rx * 0.76, ry * 0.72); ctx.lineTo(rx * 0.15, ry * 0.15);
+          ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
         ctx.restore();
       }
 
@@ -1573,37 +1646,43 @@
         ctx.translate(stick.x, stick.y);
 
         const isWarn = stick.warnFlash > 0.1;
-        ctx.strokeStyle = isWarn ? '#ff3b30' : (qualityMode === 'high' ? '#1f120b' : '#2b1b12');
-        ctx.lineCap = 'round';
-        ctx.lineWidth = 6.5;
-        ctx.beginPath();
-        ctx.moveTo(-10, -6); ctx.lineTo(150, -56);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(-10, 6); ctx.lineTo(155, -28);
-        ctx.stroke();
+        // Natural Pale Bamboo/Wood Faceted Chopsticks (matching reference!)
+        const drawStick = (x1, y1, x2, y2) => {
+          const ang = Math.atan2(y2 - y1, x2 - x1);
+          const len = Math.hypot(x2 - x1, y2 - y1);
+          ctx.save();
+          ctx.translate(x1, y1);
+          ctx.rotate(ang);
 
-        if (qualityMode === 'high') {
-          ctx.strokeStyle = 'rgba(255, 235, 205, 0.26)';
-          ctx.lineWidth = 1.5;
+          // Top sunlit bamboo face
+          ctx.fillStyle = isWarn ? '#ff5c52' : '#ecd4a8';
           ctx.beginPath();
-          ctx.moveTo(-8, -7.5); ctx.lineTo(148, -57.5);
-          ctx.moveTo(-8, 4.5); ctx.lineTo(153, -29.5);
-          ctx.stroke();
+          ctx.moveTo(0, -2.2); ctx.lineTo(len, -5.2); ctx.lineTo(len, 0); ctx.lineTo(0, 0);
+          ctx.closePath();
+          ctx.fill();
 
-          ctx.strokeStyle = '#ffd670';
-          ctx.lineWidth = 6.5;
+          // Bottom shaded bamboo face (gives crisp 3D low-poly faceted look!)
+          ctx.fillStyle = isWarn ? '#d9363e' : '#c6a06b';
           ctx.beginPath();
-          ctx.moveTo(88, -36.5); ctx.lineTo(98, -39.5);
-          ctx.moveTo(92, -15); ctx.lineTo(102, -17);
-          ctx.stroke();
-        }
+          ctx.moveTo(0, 0); ctx.lineTo(len, 0); ctx.lineTo(len, 4.8); ctx.lineTo(0, 2.2);
+          ctx.closePath();
+          ctx.fill();
 
-        ctx.fillStyle = isWarn ? '#ff3b30' : '#ffd670';
-        ctx.beginPath();
-        ctx.arc(-10, -6, 3.2, 0, Math.PI * 2);
-        ctx.arc(-10, 6, 3.2, 0, Math.PI * 2);
-        ctx.fill();
+          // Subtle bamboo node rings along the handle
+          if (qualityMode === 'high' && !isWarn) {
+            ctx.strokeStyle = 'rgba(145, 102, 50, 0.45)';
+            ctx.lineWidth = 1.6;
+            for (const nx of [len * 0.62, len * 0.84]) {
+              ctx.beginPath();
+              ctx.moveTo(nx, -4.2); ctx.lineTo(nx, 4.0);
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        };
+
+        drawStick(-10, -5, 152, -55);
+        drawStick(-10, 5, 156, -28);
         ctx.restore();
       }
 
