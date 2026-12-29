@@ -1143,9 +1143,9 @@
         const subSteps = 4;
         const subDt = dt / subSteps;
 
-        // Chopstick physical line segment (from tip to mid-shaft)
+        // Chopstick physical line segment: ONLY the front 25% tip can touch eggs!
         const segAx = stick.x - 10, segAy = stick.y;
-        const segBx = stick.x + 115, segBy = stick.y - 34;
+        const segBx = stick.x + 30, segBy = stick.y - 10.5;
 
         for (let step = 0; step < subSteps; step++) {
           for (const e of eggs) {
